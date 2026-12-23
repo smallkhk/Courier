@@ -72,7 +72,7 @@ Talk into your mic and come out in another voice (or your own clone), live. The 
 
 ## Hosting on Namecheap / cPanel
 
-Paste this in cPanel → Terminal. It installs (or updates) everything into `~/voice`:
+Paste this in cPanel → Terminal. It installs (or updates) everything into `~/voiceapp`:
 
 ```
 bash <(curl -fsSL https://raw.githubusercontent.com/smallkhk/Courier/claude/voice-practice/scripts/install-cpanel.sh)

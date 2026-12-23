@@ -4,12 +4,12 @@
 #
 #   bash <(curl -fsSL https://raw.githubusercontent.com/smallkhk/Courier/claude/voice-practice/scripts/install-cpanel.sh)
 #
-# First run: asks a few questions, creates the Node.js app in ~/voice,
+# First run: asks a few questions, creates the Node.js app in ~/voiceapp,
 # writes .env, adds the payment Cron Job and starts the site.
 # Later runs: download the newest version and restart, keeping .env and data.
 set -euo pipefail
 
-APP_NAME="voice"
+APP_NAME="voiceapp"
 APP_DIR="$HOME/$APP_NAME"
 ZIP_URL="${VOICE_ZIP_URL:-https://github.com/smallkhk/Courier/releases/download/voice-latest/voice.zip}"
 WORK="$HOME/.voice-install"
