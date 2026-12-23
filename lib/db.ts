@@ -215,7 +215,15 @@ const MIGRATIONS: { table: string; column: string; ddl: string }[] = [
 function migrate(conn: DatabaseSync): void {
   for (const m of MIGRATIONS) {
     const columns = conn.prepare(`PRAGMA table_info(${m.table})`).all() as { name: string }[];
-    if (!columns.some((c) => c.name === m.column)) conn.exec(m.ddl);
+    if (columns.some((c) => c.name === m.column)) continue;
+    try {
+      conn.exec(m.ddl);
+    } catch (error) {
+      // Next can initialize the same fresh database from multiple workers.
+      // Another worker may add this column after our PRAGMA check.
+      const current = conn.prepare(`PRAGMA table_info(${m.table})`).all() as { name: string }[];
+      if (!current.some((c) => c.name === m.column)) throw error;
+    }
   }
 }
 
