@@ -26,7 +26,7 @@ export function AuthForm() {
   }
 
   return (
-    <form className="card card-glow stack" onSubmit={submit}>
+    <form id="account" className="card card-glow stack" onSubmit={submit}>
       <div>
         <h2 style={{ fontSize: "1.4rem", marginBottom: 2 }}>{mode === "signup" ? "Get started" : "Welcome back"}</h2>
         <p className="muted small">{mode === "signup" ? "Create your account in seconds." : "Sign in to your calls."}</p>

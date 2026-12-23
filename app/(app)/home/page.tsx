@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
-import { PhoneIcon, PlusIcon } from "@/components/Icons";
+import { MicIcon, PhoneIcon, PlusIcon, WaveIcon } from "@/components/Icons";
 import { config, formatUsd, minutesFor } from "@/lib/config.ts";
 import { pageUser } from "@/lib/page-auth.ts";
 import { getCredit, getProfile, listCallers, listCalls } from "@/lib/repo.ts";
@@ -25,8 +25,19 @@ export default async function Home() {
 
   return (
     <>
-      <p className="muted" style={{ marginBottom: 2 }}>{greeting}</p>
-      <h1>{firstName ? `${firstName} 👋` : "Welcome 👋"}</h1>
+      <section className="home-hero">
+        <div className="home-hero-copy">
+          <span className="eyebrow">YOUR CALLMATE STUDIO</span>
+          <p className="muted" style={{ margin: "10px 0 4px" }}>{greeting}</p>
+          <h1>{firstName ? `${firstName}, your voice studio is ready.` : "Your voice studio is ready."}</h1>
+          <p className="muted">Prepare a thoughtful call, create a voice note, or change your live voice.</p>
+          <div className="row" style={{ marginTop: 20 }}>
+            <Link className="button" href="/callers/new"><PhoneIcon size={16} /> Prepare a call</Link>
+            <Link className="button secondary" href="/voice-notes"><WaveIcon size={16} /> Make a voice note</Link>
+          </div>
+        </div>
+        <div className="home-hero-orb"><div className="home-orb-core" /><span>VOICE<br />STUDIO</span></div>
+      </section>
 
       {!profile.full_name && (
         <div className="callout">
@@ -41,7 +52,7 @@ export default async function Home() {
         </div>
       )}
 
-      <section className="card card-glow balance-card">
+      <section className="card card-glow balance-card home-balance">
         <div className="row spread" style={{ alignItems: "flex-end" }}>
           <div>
             <div className="muted small">Balance</div>
@@ -63,6 +74,11 @@ export default async function Home() {
         </div>
       </section>
 
+      <div className="studio-actions">
+        <Link className="studio-action-card" href="/changer"><span className="studio-action-icon"><MicIcon /></span><span><strong>Live voice changer</strong><small>Switch voices in real time</small></span><span aria-hidden="true">↗</span></Link>
+        <Link className="studio-action-card" href="/voice-notes"><span className="studio-action-icon"><WaveIcon /></span><span><strong>Voice note maker</strong><small>Write, generate, download</small></span><span aria-hidden="true">↗</span></Link>
+        <Link className="studio-action-card" href="/voices"><span className="studio-action-icon"><PlusIcon /></span><span><strong>Your voices</strong><small>Explore and manage voices</small></span><span aria-hidden="true">↗</span></Link>
+      </div>
       <div className="section-head">
         <h2>My callers</h2>
         {callers.length > 0 && (

@@ -7,6 +7,7 @@ import { HomeIcon, MicIcon, UserIcon, WalletIcon, WaveIcon } from "./Icons";
 const LINKS = [
   { href: "/home", label: "Home", Icon: HomeIcon, match: ["/home", "/callers"] },
   { href: "/changer", label: "Changer", Icon: MicIcon, match: ["/changer"] },
+  { href: "/voice-notes", label: "Voice notes", Icon: WaveIcon, match: ["/voice-notes"] },
   { href: "/profile", label: "Profile", Icon: UserIcon, match: ["/profile"] },
   { href: "/voices", label: "Voices", Icon: WaveIcon, match: ["/voices"] },
   { href: "/wallet", label: "Wallet", Icon: WalletIcon, match: ["/wallet"] },

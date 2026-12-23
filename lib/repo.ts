@@ -167,6 +167,18 @@ export function applyCredit(
   });
 }
 
+export function chargeVoiceNote(accountId: string, amountMicros: number, seconds: number): boolean {
+  return transaction(() => {
+    const db = getDb();
+    const result = db.prepare("UPDATE accounts SET credit_micros = credit_micros - ? WHERE id = ? AND credit_micros >= ?")
+      .run(amountMicros, accountId, amountMicros);
+    if (result.changes !== 1) return false;
+    db.prepare(`INSERT INTO usage_events (id, account_id, kind, detail, quantity, amount_micros, created_at)
+      VALUES (?, ?, 'voice_note', 'text to speech', ?, ?, ?)`).run(randomUUID(), accountId, seconds, -amountMicros, now());
+    return true;
+  });
+}
+
 export function listUsage(accountId: string, limit = 50): UsageEvent[] {
   return plainAll<UsageEvent>(getDb()
     .prepare(

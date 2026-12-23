@@ -41,6 +41,15 @@ test("calls are charged per second and capped by balance", () => {
   assert.equal(allowedSeconds(-5), 0);
 });
 
+test("voice-note charges are recorded and cannot overdraw an account", () => {
+  makeAccount("voice-note", 250_000);
+  assert.equal(repo.chargeVoiceNote("voice-note", 200_000, 60), true);
+  assert.equal(repo.getCredit("voice-note"), 50_000);
+  assert.equal(repo.chargeVoiceNote("voice-note", 100_000, 30), false);
+  assert.equal(repo.getCredit("voice-note"), 50_000);
+  assert.equal(repo.listUsage("voice-note")[0].kind, "voice_note");
+});
+
 test("a conversation is recorded against the latest started call and billed once", () => {
   makeAccount("call-a", 1_000_000);
   const caller = repo.insertCaller("call-a", callerFields);

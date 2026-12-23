@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { AuthForm } from "@/components/AuthForm";
 import { LogoMark, SparkIcon } from "@/components/Icons";
 import { Orb } from "@/components/Orb";
@@ -6,10 +7,10 @@ import { currentUser } from "@/lib/auth.ts";
 import { config } from "@/lib/config.ts";
 
 const FEATURES = [
-  { title: "Set up once", body: "Tell it about you, the people you call, and how you talk. It remembers." },
-  { title: "Call on speaker", body: "Dial from your phone, put it on speaker, tap Start call. Your AI takes it from there." },
-  { title: "Sounds like you", body: "Pick from thousands of realistic voices, or clone your own in a minute." },
-  { title: "Picks up where you left off", body: "Every call is summarised, so the next one continues naturally." },
+  { title: "Calls with context", body: "Prepare who you are calling, how you relate, and what you want to discuss." },
+  { title: "A voice studio", body: "Create downloadable voice notes, tune a live voice, and choose from available voices." },
+  { title: "Your voice, your controls", body: "Use built-in voices or your own consent-verified voice profile." },
+  { title: "Keep the thread", body: "Call summaries help you pick up where an earlier conversation ended." },
 ];
 
 export default async function Landing() {
@@ -23,14 +24,13 @@ export default async function Landing() {
       <section className="landing">
         <div>
           <span className="eyebrow">
-            <SparkIcon size={14} /> Your voice, on autopilot
+            <SparkIcon size={14} /> CALLMATE VOICE STUDIO
           </span>
           <h1 className="hero">
-            Let your AI <span className="grad-text">take the call.</span>
+            Make every voice <span className="grad-text">feel considered.</span>
           </h1>
           <p className="lead">
-            It greets them, talks like you, sticks to what you want discussed, and wraps up warmly when you&apos;re
-            done. You just dial.
+            Prepare voice practice calls, create expressive audio notes, and shape live voice tools from one calm workspace.
           </p>
           <div className="hero-visual">
             <Orb />
@@ -38,6 +38,10 @@ export default async function Landing() {
         </div>
         <AuthForm />
       </section>
+      <div className="landing-note-cta">
+        <div><span className="eyebrow">TEXT TO AUDIO</span><h2>Write it. Hear it. Keep it.</h2><p className="muted small">Make a natural voice note with a voice, model and delivery you choose.</p></div>
+        <Link href="#account" className="button secondary">Explore the studio</Link>
+      </div>
       <section className="features">
         {FEATURES.map((f, i) => (
           <div key={f.title} className="feature">

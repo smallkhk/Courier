@@ -228,6 +228,20 @@ export async function transcribe(sample: Blob, filename: string): Promise<string
   return result.text ?? "";
 }
 
+export async function textToSpeech(voiceId: string, text: string, modelId: string): Promise<ArrayBuffer> {
+  const response = await fetch(`${BASE}/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
+    method: "POST",
+    headers: { "xi-api-key": key(), "Content-Type": "application/json", Accept: "audio/mpeg" },
+    body: JSON.stringify({ text, model_id: modelId }),
+    cache: "no-store",
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => "");
+    throw new ElevenLabsError(`ElevenLabs text-to-speech failed: ${response.status} ${body.slice(0, 300)}`);
+  }
+  return await response.arrayBuffer();
+}
+
 export async function deleteAgent(agentId: string): Promise<void> {
   await call(`/convai/agents/${encodeURIComponent(agentId)}`, { method: "DELETE" });
 }
