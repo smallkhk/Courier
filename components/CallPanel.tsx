@@ -6,6 +6,7 @@ import { LANGUAGES } from "@/lib/languages.ts";
 import type { Call } from "@/lib/repo.ts";
 import type { Voice } from "@/lib/voices.ts";
 import { api, usd } from "./api";
+import { prepareCallMedia } from "./call-media";
 import { HangUpIcon, MicIcon, MicOffIcon, PhoneIcon, WaveHandIcon } from "./Icons";
 import { Orb } from "./Orb";
 
@@ -82,6 +83,8 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
   const [elapsed, setElapsed] = useState(0);
   const [maxSeconds, setMaxSeconds] = useState(0);
   const [wrapping, setWrapping] = useState(false);
+  const [referenceFiles, setReferenceFiles] = useState<File[]>([]);
+  const [mediaProgress, setMediaProgress] = useState("");
   const connectedAt = useRef<number | null>(null);
   const wrapSent = useRef(false);
   const settling = useRef(false);
@@ -189,15 +192,18 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
     setLines([]);
     setElapsed(0);
     setWrapping(false);
+    setMediaProgress("");
     wrapSent.current = false;
     try {
       await navigator.mediaDevices.getUserMedia({ audio: true });
+      const sessionContext = await prepareCallMedia(referenceFiles, language, setMediaProgress);
       const result = await api<{ signedUrl: string; maxSeconds: number }>("/api/calls/start", {
         method: "POST",
-        body: JSON.stringify({ callerId, topics, title, voiceId, language }),
+        body: JSON.stringify({ callerId, topics, sessionContext, title, voiceId, language }),
       });
       setMaxSeconds(result.maxSeconds);
       conversation.startSession({ signedUrl: result.signedUrl });
+      setReferenceFiles([]);
     } catch (err) {
       const e = err as Error;
       setError(e.name === "NotAllowedError" ? "Allow microphone access so the AI can hear the call." : e.message);
@@ -300,6 +306,45 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
             <span className="small muted" style={{ marginLeft: 10 }}>Turn rough notes into a slower, natural call flow before the call starts.</span>
           </div>
         </div>
+        <div>
+          <label htmlFor="call-media">Screenshots or screen recording for this call (optional)</label>
+          <input
+            id="call-media"
+            type="file"
+            accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm"
+            multiple
+            onChange={(event) => {
+              const incoming = Array.from(event.target.files ?? []);
+              const next = [...referenceFiles, ...incoming];
+              const videos = next.filter((file) => file.type.startsWith("video/") || /\.(mp4|mov|webm|m4v)$/i.test(file.name));
+              const images = next.filter((file) => file.type.startsWith("image/") || /\.(png|jpe?g|webp)$/i.test(file.name));
+              const invalid = next.some((file) => !videos.includes(file) && !images.includes(file));
+              const tooLarge = next.some((file) => file.size > (videos.includes(file) ? 50 : 10) * 1024 * 1024);
+              if (invalid) setError("Choose image screenshots or an MP4, MOV, or WebM screen recording.");
+              else if (next.length > 8) setError("Add up to eight reference files per call.");
+              else if (videos.length > 1) setError("Add one screen recording per call, plus screenshots if needed.");
+              else if (tooLarge) setError("Screenshots must be 10 MB or smaller; screen recordings must be 50 MB or smaller.");
+              else {
+                setError("");
+                setReferenceFiles(next);
+              }
+              event.target.value = "";
+            }}
+          />
+          <p className="small muted" style={{ marginTop: 6 }}>
+            The AI receives extracted text from screenshots and sampled recording frames, not the images themselves. Recording audio is sent to ElevenLabs for transcription. Original files aren&apos;t saved; extracted text is kept with this call&apos;s history.
+          </p>
+          {referenceFiles.length > 0 && (
+            <ul className="small" style={{ margin: "8px 0 0", paddingLeft: 20 }}>
+              {referenceFiles.map((file, index) => (
+                <li key={`${file.name}-${index}`} className="row spread" style={{ marginTop: 5 }}>
+                  <span>{file.name} <span className="muted">({(file.size / (1024 * 1024)).toFixed(1)} MB)</span></span>
+                  <button type="button" className="secondary" style={{ padding: "4px 10px", fontSize: ".8rem" }} onClick={() => setReferenceFiles(referenceFiles.filter((_, itemIndex) => itemIndex !== index))}>Remove</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <div className="grid2">
           <div>
             <label htmlFor="voice">Voice</label>
@@ -330,11 +375,12 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
           </span>
         </div>
         {error && <p className="error">{error}</p>}
+        {mediaProgress && <p className="small muted">{mediaProgress}</p>}
         {note && <p className="small">{note}</p>}
         <div className="row spread">
           <span className="small muted">Balance {usd(credit)}</span>
-          <button className="big-btn" onClick={start}>
-            <PhoneIcon size={18} /> Start call
+          <button className="big-btn" onClick={start} disabled={starting}>
+            <PhoneIcon size={18} /> {starting ? (mediaProgress || "Preparing call…") : "Start call"}
           </button>
         </div>
       </section>

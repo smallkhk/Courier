@@ -87,7 +87,7 @@ export async function settleAccount(accountId: string): Promise<{ settled: numbe
 // signed URL for the browser to connect with.
 export async function startCall(
   accountId: string,
-  input: { callerId: string; topics: string; title?: string; voiceId: string; language: string },
+  input: { callerId: string; topics: string; sessionContext?: string; title?: string; voiceId: string; language: string },
 ): Promise<{ signedUrl: string; call: Call; maxSeconds: number }> {
   if (!config.callsEnabled) throw new HttpError(503, "Calls are paused for maintenance. Please try again soon.");
   const caller = getCaller(accountId, input.callerId);
@@ -117,6 +117,9 @@ export async function startCall(
       : caller.opening === "greet" && input.language === "en"
         ? `${timeGreeting(caller.timezone)}, ${caller.name}!`
         : "";
+  const callTopics = [input.topics.trim(), input.sessionContext?.trim() && `Per-call uploaded reference text:\n${input.sessionContext.trim()}`]
+    .filter(Boolean)
+    .join("\n\n");
   const callSettings = getCallSettings(accountId);
   const knowledge = listKnowledge(accountId);
   const documents = knowledge
@@ -126,7 +129,7 @@ export async function startCall(
     prompt: buildCallPrompt({
       profile,
       caller,
-      topics: input.topics,
+      topics: callTopics,
       languageCode: input.language,
       localTime: localTimeLabel(caller.caller_timezone || caller.timezone),
       memory,
@@ -157,6 +160,6 @@ export async function startCall(
     setAgentId(accountId, agentId);
   }
 
-  const call = insertCall(accountId, caller.id, input.topics, input.title?.trim() || caller.name, input.language);
+  const call = insertCall(accountId, caller.id, callTopics, input.title?.trim() || caller.name, input.language);
   return { signedUrl: await getSignedUrl(agentId), call, maxSeconds };
 }
