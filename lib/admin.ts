@@ -62,7 +62,12 @@ export function getStats(): Stats {
   const since = now() - 14 * 86400;
   const dayKey = "strftime('%Y-%m-%d', created_at, 'unixepoch')";
   const revenueByDay = rows<{ day: string; v: number }>(
-    `SELECT ${dayKey} AS day, SUM(charged_micros) AS v FROM calls WHERE conversation_id IS NOT NULL AND created_at >= ? GROUP BY day`,
+    `SELECT day, SUM(v) AS v FROM (
+       SELECT ${dayKey} AS day, charged_micros AS v FROM calls WHERE conversation_id IS NOT NULL AND created_at >= ?
+       UNION ALL
+       SELECT ${dayKey} AS day, -amount_micros AS v FROM usage_events WHERE kind = 'call_media' AND created_at >= ?
+     ) GROUP BY day`,
+    since,
     since,
   );
   const depositsByDay = rows<{ day: string; v: number }>(
@@ -89,7 +94,9 @@ export function getStats(): Stats {
     blocked: n("SELECT COUNT(*) AS n FROM accounts WHERE blocked_at IS NOT NULL"),
     depositedMicros: n("SELECT SUM(amount_micros) AS n FROM usage_events WHERE kind = 'deposit'"),
     deposited7dMicros: n("SELECT SUM(amount_micros) AS n FROM usage_events WHERE kind = 'deposit' AND created_at >= ?", weekAgo),
-    callRevenueMicros: n("SELECT SUM(charged_micros) AS n FROM calls WHERE conversation_id IS NOT NULL"),
+    callRevenueMicros: n(`SELECT
+      COALESCE((SELECT SUM(charged_micros) FROM calls WHERE conversation_id IS NOT NULL), 0) +
+      COALESCE((SELECT SUM(-amount_micros) FROM usage_events WHERE kind = 'call_media'), 0) AS n`),
     callSeconds,
     calls: n("SELECT COUNT(*) AS n FROM calls WHERE conversation_id IS NOT NULL"),
     calls7d: n("SELECT COUNT(*) AS n FROM calls WHERE conversation_id IS NOT NULL AND created_at >= ?", weekAgo),

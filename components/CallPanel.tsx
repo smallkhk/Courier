@@ -22,6 +22,7 @@ type Props = {
   voices: Voice[];
   initialCalls: Call[];
   initialCredit: number;
+  mediaPrepFeeMicros: number;
 };
 
 export function CallPanel(props: Props) {
@@ -68,7 +69,7 @@ function Transcript({ lines, callerName }: { lines: { role: "user" | "agent"; me
   );
 }
 
-function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLanguage, voices, initialCalls, initialCredit }: Props) {
+function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLanguage, voices, initialCalls, initialCredit, mediaPrepFeeMicros }: Props) {
   const [topics, setTopics] = useState("");
   const [title, setTitle] = useState(defaultTitle);
   const [voiceId, setVoiceId] = useState(defaultVoiceId);
@@ -199,7 +200,7 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
       const sessionContext = await prepareCallMedia(referenceFiles, language, setMediaProgress);
       const result = await api<{ signedUrl: string; maxSeconds: number }>("/api/calls/start", {
         method: "POST",
-        body: JSON.stringify({ callerId, topics, sessionContext, title, voiceId, language }),
+        body: JSON.stringify({ callerId, topics, sessionContext, mediaCount: referenceFiles.length, title, voiceId, language }),
       });
       setMaxSeconds(result.maxSeconds);
       conversation.startSession({ signedUrl: result.signedUrl });
@@ -334,6 +335,11 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
           <p className="small muted" style={{ marginTop: 6 }}>
             The AI receives extracted text from screenshots and sampled recording frames, not the images themselves. Recording audio is sent to ElevenLabs for transcription. Original files aren&apos;t saved; extracted text is kept with this call&apos;s history.
           </p>
+          {referenceFiles.length > 0 && mediaPrepFeeMicros > 0 && (
+            <p className="small" style={{ marginTop: 6 }}>
+              Extra media prep fee: <strong>{usd(mediaPrepFeeMicros)}</strong> for this call, in addition to call time.
+            </p>
+          )}
           {referenceFiles.length > 0 && (
             <ul className="small" style={{ margin: "8px 0 0", paddingLeft: 20 }}>
               {referenceFiles.map((file, index) => (

@@ -306,14 +306,24 @@ function toCall(row: CallRow): Call {
   return { ...row, transcript: JSON.parse(row.transcript) as TranscriptLine[] };
 }
 
-export function insertCall(accountId: string, callerId: string, topics: string, title = "", language = "en"): Call {
-  const id = randomUUID();
-  getDb()
-    .prepare(
+export function insertCall(accountId: string, callerId: string, topics: string, title?: string, language?: string): Call;
+export function insertCall(accountId: string, callerId: string, topics: string, title: string, language: string, mediaFeeMicros: number): Call | undefined;
+export function insertCall(accountId: string, callerId: string, topics: string, title = "", language = "en", mediaFeeMicros = 0): Call | undefined {
+  return transaction(() => {
+    const db = getDb();
+    const id = randomUUID();
+    if (mediaFeeMicros > 0) {
+      const debit = db.prepare("UPDATE accounts SET credit_micros = credit_micros - ? WHERE id = ? AND credit_micros >= ?")
+        .run(mediaFeeMicros, accountId, mediaFeeMicros);
+      if (debit.changes !== 1) return undefined;
+      db.prepare(`INSERT INTO usage_events (id, account_id, kind, detail, quantity, amount_micros, created_at)
+        VALUES (?, ?, 'call_media', 'Screenshot or screen recording prep', 1, ?, ?)`).run(randomUUID(), accountId, -mediaFeeMicros, now());
+    }
+    db.prepare(
       "INSERT INTO calls (id, account_id, caller_id, topics, title, language, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'starting', ?)",
-    )
-    .run(id, accountId, callerId, topics, title, language, now());
-  return getCall(accountId, id)!;
+    ).run(id, accountId, callerId, topics, title, language, now());
+    return getCall(accountId, id);
+  });
 }
 
 export function getCall(accountId: string, id: string): Call | undefined {

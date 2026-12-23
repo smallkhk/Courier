@@ -87,7 +87,7 @@ export async function settleAccount(accountId: string): Promise<{ settled: numbe
 // signed URL for the browser to connect with.
 export async function startCall(
   accountId: string,
-  input: { callerId: string; topics: string; sessionContext?: string; title?: string; voiceId: string; language: string },
+  input: { callerId: string; topics: string; sessionContext?: string; mediaCount?: number; title?: string; voiceId: string; language: string },
 ): Promise<{ signedUrl: string; call: Call; maxSeconds: number }> {
   if (!config.callsEnabled) throw new HttpError(503, "Calls are paused for maintenance. Please try again soon.");
   const caller = getCaller(accountId, input.callerId);
@@ -104,8 +104,13 @@ export async function startCall(
     throw new HttpError(409, "A call is already connecting. Give it a few seconds.");
   }
 
-  const maxSeconds = allowedSeconds(getCredit(accountId));
-  if (maxSeconds < 60) throw new HttpError(402, "You need at least one minute of credit. Top up on the Wallet page.");
+  const mediaFeeMicros = input.mediaCount ? config.callMediaPrepFeeMicros : 0;
+  const maxSeconds = allowedSeconds(getCredit(accountId) - mediaFeeMicros);
+  if (maxSeconds < 60) {
+    throw new HttpError(402, mediaFeeMicros
+      ? `You need enough credit for the $${(mediaFeeMicros / 1_000_000).toFixed(2)} media prep fee and at least one minute of call time.`
+      : "You need at least one minute of credit. Top up on the Wallet page.");
+  }
 
   const memory = recentSummaries(accountId, caller.id).map((m) => ({
     when: new Date(m.when * 1000).toISOString().slice(0, 10),
@@ -160,6 +165,7 @@ export async function startCall(
     setAgentId(accountId, agentId);
   }
 
-  const call = insertCall(accountId, caller.id, callTopics, input.title?.trim() || caller.name, input.language);
+  const call = insertCall(accountId, caller.id, callTopics, input.title?.trim() || caller.name, input.language, mediaFeeMicros);
+  if (!call) throw new HttpError(402, "Your balance changed while preparing this call. Top up and try again.");
   return { signedUrl: await getSignedUrl(agentId), call, maxSeconds };
 }

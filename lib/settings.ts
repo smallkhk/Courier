@@ -22,6 +22,7 @@ export const SETTINGS: SettingDef[] = [
   { key: "announcement", label: "Announcement banner", help: "Shown to every signed-in user. Leave empty to hide.", kind: "text", fallback: "", group: "General" },
   { key: "signupsOpen", label: "New sign-ups allowed", help: "Turn off to stop new accounts being created.", kind: "boolean", fallback: "true", group: "General" },
   { key: "pricePerMinuteUsd", label: "Price per minute (USD)", help: "What customers pay per minute of call, charged by the second.", kind: "number", env: "PRICE_PER_MINUTE_USD", fallback: "0.2", group: "Pricing", min: 0.01 },
+  { key: "callMediaPrepFeeUsd", label: "Per-call media prep fee (USD)", help: "Extra fee charged once when a call uses screenshots or a screen recording. Set to 0 to disable.", kind: "number", fallback: "0.05", group: "Pricing", min: 0 },
   { key: "costPerMinuteUsd", label: "Your cost per minute (USD)", help: "Roughly what ElevenLabs charges you per minute. Used for the profit estimate only.", kind: "number", fallback: "0.1", group: "Pricing", min: 0 },
   { key: "signupCreditUsd", label: "Free credit for new accounts (USD)", help: "Given once at sign-up.", kind: "number", env: "SIGNUP_CREDIT_USD", fallback: "0", group: "Pricing", min: 0 },
   { key: "callsEnabled", label: "Calls enabled", help: "Turn off to stop anyone starting new calls (maintenance mode).", kind: "boolean", fallback: "true", group: "Calls" },

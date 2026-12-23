@@ -3,6 +3,7 @@ import { Avatar } from "@/components/Avatar";
 import { CallerForm } from "@/components/CallerForm";
 import { CallPanel } from "@/components/CallPanel";
 import { languageName } from "@/lib/languages.ts";
+import { config } from "@/lib/config.ts";
 import { pageUser } from "@/lib/page-auth.ts";
 import { getCaller, getCredit, listCalls } from "@/lib/repo.ts";
 import { voicesFor } from "@/lib/voices.ts";
@@ -38,6 +39,7 @@ export default async function CallerPage({ params }: { params: Promise<{ id: str
         voices={voices}
         initialCalls={listCalls(user.accountId, { callerId: caller.id })}
         initialCredit={getCredit(user.accountId)}
+        mediaPrepFeeMicros={config.callMediaPrepFeeMicros}
       />
       <section className="card">
         <details>

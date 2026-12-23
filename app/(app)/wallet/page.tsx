@@ -4,7 +4,7 @@ import { pageUser } from "@/lib/page-auth.ts";
 import { enabledNetworks } from "@/lib/payments.ts";
 import { getCredit, listDeposits, listUsage } from "@/lib/repo.ts";
 
-const KIND_LABEL: Record<string, string> = { call: "Call", deposit: "Top-up", credit: "Credit", adjustment: "Adjustment", changer: "Voice changer" };
+const KIND_LABEL: Record<string, string> = { call: "Call", call_media: "Per-call media prep", deposit: "Top-up", credit: "Credit", adjustment: "Adjustment", changer: "Voice changer" };
 
 export default async function WalletPage() {
   const user = await pageUser();
@@ -13,6 +13,9 @@ export default async function WalletPage() {
     <>
       <h1>Wallet</h1>
       <p className="muted">Calls cost {formatUsd(config.pricePerMinuteMicros)} per minute, charged by the second.</p>
+      {config.callMediaPrepFeeMicros > 0 && (
+        <p className="muted small">Calls with screenshots or a screen recording also add {formatUsd(config.callMediaPrepFeeMicros)} once for media preparation.</p>
+      )}
       <WalletClient
         wallets={config.wallets}
         networks={enabledNetworks()}

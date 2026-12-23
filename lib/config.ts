@@ -27,6 +27,9 @@ export const config = {
   get pricePerMinuteMicros() {
     return Math.max(1, usd("pricePerMinuteUsd"));
   },
+  get callMediaPrepFeeMicros() {
+    return Math.max(0, usd("callMediaPrepFeeUsd"));
+  },
   get costPerMinuteMicros() {
     return usd("costPerMinuteUsd");
   },

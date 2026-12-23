@@ -9,6 +9,7 @@ export const GET = route(async () => {
     email: user.email,
     creditMicros: getCredit(user.accountId),
     pricePerMinuteMicros: config.pricePerMinuteMicros,
+    callMediaPrepFeeMicros: config.callMediaPrepFeeMicros,
     usage: listUsage(user.accountId),
   });
 });
