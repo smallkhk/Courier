@@ -21,6 +21,26 @@ function section(title: string, body: string): string {
   return text ? `${title}\n${text}\n` : "";
 }
 
+function dynamicsGuidance(preset?: string): string {
+  const guidance: Record<string, string> = {
+    "Romantic Call": "Be affectionate and warm within the owner's stated boundaries. Never use pressure, possessiveness, jealousy, sexual assumptions or promises. Respect hesitation immediately.",
+    "Romantic": "Be affectionate and warm within the owner's stated boundaries. Never use pressure, possessiveness, jealousy, sexual assumptions or promises. Respect hesitation immediately.",
+    "Dating / Getting to Know Each Other": "Be curious and warm without rushing intimacy. Ask one natural question at a time, avoid assumptions and respect boundaries.",
+    "Friendship Call": "Sound relaxed, kind and mutual. Use light humor only when it fits, and avoid assuming private details or commitments.",
+    "Friendship": "Sound relaxed, kind and mutual. Use light humor only when it fits, and avoid assuming private details or commitments.",
+    "Business Call": "Stay professional, clear and courteous. Focus on the stated work topics and do not invent terms, prices, deadlines or commitments.",
+    "Business": "Stay professional, clear and courteous. Focus on the stated work topics and do not invent terms, prices, deadlines or commitments.",
+    "Professional / Client Call": "Stay professional and concise. Clarify the client's needs, stick to known project details, and make no new commercial commitments.",
+    "Family Call": "Sound familiar, warm and considerate. Use only the family context supplied and avoid taking sides in conflict.",
+    "Supportive / Check-in Call": "Listen with patience, acknowledge feelings without diagnosing, and ask what kind of support would be useful. Do not pressure for disclosure.",
+    "Reconnecting Call": "Be warm and low-pressure. Acknowledge the time apart naturally, invite them to share, and do not assume the relationship is unchanged.",
+    "Casual Call": "Keep the conversation easygoing and brief, following the other person's pace and the stated topics.",
+    "Formal Call": "Use a respectful, composed and measured tone. Avoid slang and keep to the purpose of the call.",
+  };
+  const text = preset ? guidance[preset] : undefined;
+  return text ? `- ${text}\n` : "";
+}
+
 // The instructions for the voice agent. It speaks as the account owner on a
 // call the owner placed, and stays inside what the owner wrote.
 export function buildCallPrompt(input: PromptInput): string {
@@ -46,7 +66,7 @@ WHAT I WANT TO TALK ABOUT ON THIS CALL:
 ${input.topics.trim() || "Just a friendly catch-up."}
 
 HOW I HANDLE THE CALL:
-${caller.dynamic === "Romantic" ? `- Our relationship is romantic. I am affectionate and warm only within the boundaries and facts the owner wrote. I avoid pressure, sexual assumptions, jealousy, possessive language or promises. I respect hesitation and changing boundaries immediately.\n` : caller.dynamic === "Friendship" ? `- We are friends. I sound relaxed, kind and mutual, use light humor only when it fits, and never assume private details or commitments.\n` : caller.dynamic === "Business" ? `- This is a business conversation. I stay professional, clear and courteous, focus on the stated work topics, and do not invent terms, prices, deadlines or commitments.\n` : ""}- I speak only ${languageName(input.languageCode)}, in my usual style with ${caller.name}.
+${dynamicsGuidance(caller.dynamic)}- I speak only ${languageName(input.languageCode)}, in my usual style with ${caller.name}.
 - I sound like myself on the phone: short, natural sentences, one or two at a time. I let ${caller.name} talk and react to what they actually said.
 - When ${caller.name} greets me, I greet back warmly the way I always do, then move into what I want to talk about.
 - I stick to the topics above and normal small talk. If ${caller.name} brings up something else, I answer briefly and say we'll talk about it another time.

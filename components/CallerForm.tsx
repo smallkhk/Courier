@@ -11,18 +11,19 @@ export function CallerForm({
   callerId,
   initial,
   voices,
+  showTopics = false,
 }: {
   callerId?: string;
   initial: CallerFields;
   voices: Voice[];
+  showTopics?: boolean;
 }) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [status, setStatus] = useState<{ ok?: string; error?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [dynamicPreset, setDynamicPreset] = useState<"" | "Romantic" | "Friendship" | "Business">(
-    ["Romantic", "Friendship", "Business"].includes(initial.dynamic ?? "") ? initial.dynamic as "Romantic" | "Friendship" | "Business" : "",
-  );
+  const [todayTopics, setTodayTopics] = useState("");
+  const [dynamicPreset, setDynamicPreset] = useState(() => ({ Romantic: "Romantic Call", Friendship: "Friendship Call", Business: "Business Call" }[initial.dynamic ?? ""] ?? initial.dynamic ?? ""));
   const timezones = useMemo(() => {
     const zones = Intl.supportedValuesOf("timeZone");
     return [...new Set([values.timezone, values.caller_timezone, values.owner_timezone, ...zones])];
@@ -45,6 +46,7 @@ export function CallerForm({
           method: "POST",
           body: JSON.stringify(values),
         });
+        if (todayTopics.trim()) localStorage.setItem(`callmate:topics:${caller.id}`, todayTopics.trim());
         router.push(`/callers/${caller.id}`);
       }
     } catch (err) {
@@ -63,6 +65,11 @@ export function CallerForm({
 
   return (
     <form className="stack" onSubmit={submit}>
+      <div>
+        <label htmlFor="title">1. Call title</label>
+        <input id="title" value={values.title} onChange={set("title")} maxLength={120} placeholder="e.g. Sunday evening check-in" />
+        <p className="small muted">This title appears in Recent Calls. You can change it for each call.</p>
+      </div>
       <div className="grid2">
         <div>
           <label htmlFor="name">2. Name of the person being called</label>
@@ -123,15 +130,8 @@ export function CallerForm({
           </div>
         </>
       )}
-      <div>
-        <label htmlFor="title">1. Default call title</label>
-        <input id="title" value={values.title} onChange={set("title")} maxLength={120} placeholder="e.g. Weekly catch-up" />
-        <p className="small muted">You can change the title for each call. It appears in Recent Calls.</p>
-      </div>
-      <div>
-        <label htmlFor="relationship">Caller relationship</label>
-        <input id="relationship" value={values.relationship} onChange={set("relationship")} maxLength={80} placeholder="Optional, such as friend or colleague" />
-      </div>
+      <h2>3. About both callers</h2>
+      <p className="small muted">These notes are saved with this caller and can be edited later.</p>
       <div>
         <label htmlFor="about_you">3. About you</label>
         <textarea id="about_you" rows={3} value={values.about_you} onChange={set("about_you")} maxLength={4000} placeholder="Reusable notes for this practice thread." />
@@ -150,17 +150,31 @@ export function CallerForm({
       <div>
         <label htmlFor="how_we_talk">4. Conversation dynamics</label>
         <select id="dynamic" value={dynamicPreset} onChange={(e) => {
-          const preset = e.target.value as typeof dynamicPreset;
+          const preset = e.target.value;
           setDynamicPreset(preset);
           setValues({ ...values, dynamic: preset });
         }} aria-label="Conversation dynamics preset">
-          <option value="">Custom description</option>
-          <option value="Romantic">Romantic</option>
-          <option value="Friendship">Friendship</option>
-          <option value="Business">Business</option>
+          <option value="">Upload my own dynamics (Recommended)</option>
+          <option value="Romantic Call">Romantic Call</option>
+          <option value="Dating / Getting to Know Each Other">Dating / Getting to Know Each Other</option>
+          <option value="Friendship Call">Friendship Call</option>
+          <option value="Business Call">Business Call</option>
+          <option value="Professional / Client Call">Professional / Client Call</option>
+          <option value="Family Call">Family Call</option>
+          <option value="Supportive / Check-in Call">Supportive / Check-in Call</option>
+          <option value="Reconnecting Call">Reconnecting Call</option>
+          <option value="Casual Call">Casual Call</option>
+          <option value="Formal Call">Formal Call</option>
         </select>
         <textarea rows={3} value={values.how_we_talk} onChange={set("how_we_talk")} maxLength={2000} placeholder="Describe your dynamic, boundaries and usual tone." aria-label="Conversation dynamics description" />
       </div>
+      {showTopics && (
+        <div>
+          <label htmlFor="setup-topics">5. What&apos;s today&apos;s call about?</label>
+          <textarea id="setup-topics" rows={4} value={todayTopics} onChange={(e) => setTodayTopics(e.target.value)} maxLength={4000} placeholder="What do you want to discuss on this specific call? Add rough notes here." />
+          <p className="small muted">You can organize these notes with CallFocus Rebuild before the call starts.</p>
+        </div>
+      )}
       <div className="grid2">
         <div>
           <label htmlFor="owner_location">6. Caller A location</label>

@@ -35,9 +35,14 @@ const WRAP_UP =
   "Time to end the call. Finish the point you're on, then say a warm, natural goodbye in your usual style. Keep it short.";
 
 function rebuildOutline(notes: string): string {
-  const items = notes.split(/\n|[.!?](?:\s+|$)/).map((item) => item.trim()).filter(Boolean);
+  const items = notes.split(/\n|[.!?](?:\s+|$)/).map((item) => item.trim().replace(/^[-*\d.)\s]+/, "")).filter(Boolean);
   if (!items.length) return notes;
-  return items.map((item, index) => `${index + 1}. ${item}`).join("\n");
+  return [
+    "Open with a warm, natural check-in.",
+    "Bring up these points one at a time and respond to what they say:",
+    ...items.map((item, index) => `${index + 1}. ${item}`),
+    "Close warmly and ask if there is anything they would like to add.",
+  ].join("\n\n");
 }
 
 function clock(secs: number): string {
@@ -80,6 +85,15 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
   const connectedAt = useRef<number | null>(null);
   const wrapSent = useRef(false);
   const settling = useRef(false);
+
+  useEffect(() => {
+    const draftKey = `callmate:topics:${callerId}`;
+    const draft = localStorage.getItem(draftKey);
+    if (draft) {
+      setTopics(draft);
+      localStorage.removeItem(draftKey);
+    }
+  }, [callerId]);
 
   async function settle() {
     if (settling.current) return;

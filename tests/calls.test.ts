@@ -101,6 +101,21 @@ test("the call prompt speaks as the owner and keeps the guardrails", () => {
   assert.match(prompt, /one-time codes/);
 });
 
+test("each conversation preset adds its own call guidance", () => {
+  const base = {
+    profile: { full_name: "Ada", nickname: "", location: "", about: "", speaking_style: "" },
+    caller: { name: "Sam", relationship: "", about: "", how_we_talk: "", location: "" },
+    topics: "Catch up",
+    languageCode: "en",
+    localTime: "Monday 10:00",
+    memory: [],
+  };
+  const prompt = (dynamic: string) => buildCallPrompt({ ...base, caller: { ...base.caller, dynamic }, });
+  assert.match(prompt("Dating / Getting to Know Each Other"), /without rushing intimacy/);
+  assert.match(prompt("Supportive / Check-in Call"), /without diagnosing/);
+  assert.match(prompt("Formal Call"), /Avoid slang/);
+});
+
 test("greeting follows the caller's time zone", () => {
   const noonUtc = new Date("2026-10-28T12:00:00Z");
   assert.equal(timeGreeting("Africa/Lagos", noonUtc), "Good afternoon");

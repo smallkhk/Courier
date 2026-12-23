@@ -12,6 +12,7 @@ export default async function NewCaller() {
       <section className="card">
         <CallerForm
           voices={voices}
+          showTopics
           initial={{
             name: "",
             relationship: "",
