@@ -49,6 +49,13 @@ CREATE TABLE IF NOT EXISTS callers (
   voice_id TEXT NOT NULL,
   opening TEXT NOT NULL DEFAULT 'wait',
   custom_opening TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  about_you TEXT NOT NULL DEFAULT '',
+  dynamic TEXT NOT NULL DEFAULT '',
+  caller_location TEXT NOT NULL DEFAULT '',
+  caller_timezone TEXT NOT NULL DEFAULT 'Africa/Lagos',
+  owner_location TEXT NOT NULL DEFAULT '',
+  owner_timezone TEXT NOT NULL DEFAULT 'Africa/Lagos',
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -61,6 +68,8 @@ CREATE TABLE IF NOT EXISTS calls (
   account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
   caller_id TEXT,
   topics TEXT NOT NULL DEFAULT '',
+  title TEXT NOT NULL DEFAULT '',
+  language TEXT NOT NULL DEFAULT 'en',
   status TEXT NOT NULL,
   conversation_id TEXT UNIQUE,
   duration_secs INTEGER NOT NULL DEFAULT 0,
@@ -192,6 +201,15 @@ const MIGRATIONS: { table: string; column: string; ddl: string }[] = [
   { table: "profiles", column: "turn_timeout", ddl: "ALTER TABLE profiles ADD COLUMN turn_timeout INTEGER NOT NULL DEFAULT 7" },
   { table: "profiles", column: "auto_hangup", ddl: "ALTER TABLE profiles ADD COLUMN auto_hangup INTEGER NOT NULL DEFAULT 1" },
   { table: "calls", column: "action_items", ddl: "ALTER TABLE calls ADD COLUMN action_items TEXT NOT NULL DEFAULT ''" },
+  { table: "callers", column: "title", ddl: "ALTER TABLE callers ADD COLUMN title TEXT NOT NULL DEFAULT ''" },
+  { table: "callers", column: "about_you", ddl: "ALTER TABLE callers ADD COLUMN about_you TEXT NOT NULL DEFAULT ''" },
+  { table: "callers", column: "dynamic", ddl: "ALTER TABLE callers ADD COLUMN dynamic TEXT NOT NULL DEFAULT ''" },
+  { table: "callers", column: "caller_location", ddl: "ALTER TABLE callers ADD COLUMN caller_location TEXT NOT NULL DEFAULT ''" },
+  { table: "callers", column: "caller_timezone", ddl: "ALTER TABLE callers ADD COLUMN caller_timezone TEXT NOT NULL DEFAULT 'Africa/Lagos'" },
+  { table: "callers", column: "owner_location", ddl: "ALTER TABLE callers ADD COLUMN owner_location TEXT NOT NULL DEFAULT ''" },
+  { table: "callers", column: "owner_timezone", ddl: "ALTER TABLE callers ADD COLUMN owner_timezone TEXT NOT NULL DEFAULT 'Africa/Lagos'" },
+  { table: "calls", column: "title", ddl: "ALTER TABLE calls ADD COLUMN title TEXT NOT NULL DEFAULT ''" },
+  { table: "calls", column: "language", ddl: "ALTER TABLE calls ADD COLUMN language TEXT NOT NULL DEFAULT 'en'" },
 ];
 
 function migrate(conn: DatabaseSync): void {

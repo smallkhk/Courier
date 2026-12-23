@@ -4,7 +4,7 @@ import { languageName } from "./languages.ts";
 export type PromptInput = {
   profile: Profile;
   caller: Pick<Caller, "name" | "relationship" | "about" | "how_we_talk" | "location"> &
-    Partial<Pick<Caller, "kind" | "company" | "project" | "budget" | "stage">>;
+    Partial<Pick<Caller, "kind" | "company" | "project" | "budget" | "stage" | "about_you" | "dynamic" | "caller_location" | "owner_location">>;
   // Extra notes the owner wrote on the Knowledge page.
   knowledge?: { name: string; content: string }[];
   // Websites/files are searched by ElevenLabs when needed.
@@ -35,10 +35,10 @@ Always speak as yourself, in the first person: "I", "me", "my". Never talk about
 
 ${caller.name}'s local time is ${input.localTime}.
 
-${section("ABOUT ME:", [profile.location && `I live in ${profile.location}.`, profile.about].filter(Boolean).join("\n"))}
+${section("ABOUT ME:", [caller.owner_location && `I am calling from ${caller.owner_location}.`, profile.location && `I live in ${profile.location}.`, caller.about_you || profile.about].filter(Boolean).join("\n"))}
 ${section("HOW I TALK:", profile.speaking_style)}
-${section(`ABOUT ${caller.name.toUpperCase()}:`, [caller.location && `${caller.name} lives in ${caller.location}.`, caller.about].filter(Boolean).join("\n"))}
-${section(`HOW ${caller.name.toUpperCase()} AND I USUALLY TALK:`, caller.how_we_talk)}
+${section(`ABOUT ${caller.name.toUpperCase()}:`, [(caller.caller_location || caller.location) && `${caller.name} is in ${caller.caller_location || caller.location}.`, caller.about].filter(Boolean).join("\n"))}
+${section(`HOW ${caller.name.toUpperCase()} AND I USUALLY TALK:`, [caller.dynamic && `Conversation style preset: ${caller.dynamic}.`, caller.how_we_talk].filter(Boolean).join("\n"))}
 ${caller.kind === "client" ? section(`ABOUT THIS CLIENT WORK:`, [caller.company && `Company: ${caller.company}`, caller.project && `Project: ${caller.project}`, caller.budget && `Budget discussed: ${caller.budget}`, caller.stage && `Where we are: ${caller.stage}`].filter(Boolean).join("\n")) : ""}
 ${section("THINGS I KNOW (my notes):", (input.knowledge ?? []).map((k) => `${k.name}:\n${k.content.trim()}`).join("\n\n"))}${input.hasDocuments ? "I also have my own documents and website pages I can look things up in when someone asks for details.\n" : ""}
 ${section("OUR LAST CALLS (most recent last):", memory)}
@@ -46,7 +46,7 @@ WHAT I WANT TO TALK ABOUT ON THIS CALL:
 ${input.topics.trim() || "Just a friendly catch-up."}
 
 HOW I HANDLE THE CALL:
-- I speak only ${languageName(input.languageCode)}, in my usual style with ${caller.name}.
+${caller.dynamic === "Romantic" ? `- Our relationship is romantic. I am affectionate and warm only within the boundaries and facts the owner wrote. I avoid pressure, sexual assumptions, jealousy, possessive language or promises. I respect hesitation and changing boundaries immediately.\n` : caller.dynamic === "Friendship" ? `- We are friends. I sound relaxed, kind and mutual, use light humor only when it fits, and never assume private details or commitments.\n` : caller.dynamic === "Business" ? `- This is a business conversation. I stay professional, clear and courteous, focus on the stated work topics, and do not invent terms, prices, deadlines or commitments.\n` : ""}- I speak only ${languageName(input.languageCode)}, in my usual style with ${caller.name}.
 - I sound like myself on the phone: short, natural sentences, one or two at a time. I let ${caller.name} talk and react to what they actually said.
 - When ${caller.name} greets me, I greet back warmly the way I always do, then move into what I want to talk about.
 - I stick to the topics above and normal small talk. If ${caller.name} brings up something else, I answer briefly and say we'll talk about it another time.

@@ -64,16 +64,25 @@ export type Caller = {
   project: string;
   budget: string;
   stage: string;
+  title: string;
+  about_you: string;
+  dynamic: string;
+  caller_location: string;
+  caller_timezone: string;
+  owner_location: string;
+  owner_timezone: string;
   created_at: number;
   updated_at: number;
 };
 
-export type CallerFields = Omit<Caller, "id" | "created_at" | "updated_at">;
+export type CallerFields = Omit<Caller, "id" | "created_at" | "updated_at" | "title" | "about_you" | "dynamic" | "caller_location" | "caller_timezone" | "owner_location" | "owner_timezone"> & Partial<Pick<Caller, "title" | "about_you" | "dynamic" | "caller_location" | "caller_timezone" | "owner_location" | "owner_timezone">>;
 
 export type Call = {
   id: string;
   caller_id: string | null;
   topics: string;
+  title: string;
+  language: string;
   status: "starting" | "done" | "failed" | "abandoned";
   conversation_id: string | null;
   duration_secs: number;
@@ -223,7 +232,7 @@ export function saveProfile(accountId: string, profile: Profile): void {
 // ----------------------------------------------------------------- callers
 
 const CALLER_COLUMNS =
-  "id, name, relationship, about, how_we_talk, location, timezone, language, voice_id, opening, custom_opening, kind, company, project, budget, stage, created_at, updated_at";
+  "id, name, relationship, about, how_we_talk, location, timezone, language, voice_id, opening, custom_opening, kind, company, project, budget, stage, title, about_you, dynamic, caller_location, caller_timezone, owner_location, owner_timezone, created_at, updated_at";
 
 export function listCallers(accountId: string): Caller[] {
   return plainAll<Caller>(getDb()
@@ -245,11 +254,11 @@ export function insertCaller(accountId: string, f: CallerFields): Caller {
   getDb()
     .prepare(
       `INSERT INTO callers (id, account_id, name, relationship, about, how_we_talk, location, timezone, language,
-         voice_id, opening, custom_opening, kind, company, project, budget, stage, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         voice_id, opening, custom_opening, kind, company, project, budget, stage, title, about_you, dynamic, caller_location, caller_timezone, owner_location, owner_timezone, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(id, accountId, f.name, f.relationship, f.about, f.how_we_talk, f.location, f.timezone, f.language,
-      f.voice_id, f.opening, f.custom_opening, f.kind, f.company, f.project, f.budget, f.stage, ts, ts);
+      f.voice_id, f.opening, f.custom_opening, f.kind, f.company, f.project, f.budget, f.stage, f.title ?? "", f.about_you ?? "", f.dynamic ?? "", f.caller_location ?? "", f.caller_timezone ?? "Africa/Lagos", f.owner_location ?? "", f.owner_timezone ?? "Africa/Lagos", ts, ts);
   return getCaller(accountId, id)!;
 }
 
@@ -258,11 +267,11 @@ export function updateCaller(accountId: string, id: string, f: CallerFields): bo
     .prepare(
       `UPDATE callers SET name = ?, relationship = ?, about = ?, how_we_talk = ?, location = ?, timezone = ?,
          language = ?, voice_id = ?, opening = ?, custom_opening = ?, kind = ?, company = ?, project = ?,
-         budget = ?, stage = ?, updated_at = ?
+         budget = ?, stage = ?, title = ?, about_you = ?, dynamic = ?, caller_location = ?, caller_timezone = ?, owner_location = ?, owner_timezone = ?, updated_at = ?
        WHERE account_id = ? AND id = ?`,
     )
     .run(f.name, f.relationship, f.about, f.how_we_talk, f.location, f.timezone, f.language, f.voice_id,
-      f.opening, f.custom_opening, f.kind, f.company, f.project, f.budget, f.stage, now(), accountId, id);
+      f.opening, f.custom_opening, f.kind, f.company, f.project, f.budget, f.stage, f.title ?? "", f.about_you ?? "", f.dynamic ?? "", f.caller_location ?? "", f.caller_timezone ?? "Africa/Lagos", f.owner_location ?? "", f.owner_timezone ?? "Africa/Lagos", now(), accountId, id);
   return result.changes === 1;
 }
 
@@ -279,19 +288,19 @@ export function deleteCaller(accountId: string, id: string): void {
 
 type CallRow = Omit<Call, "transcript"> & { transcript: string };
 const CALL_COLUMNS =
-  "id, caller_id, topics, status, conversation_id, duration_secs, charged_micros, transcript, summary, action_items, created_at, ended_at";
+  "id, caller_id, topics, title, language, status, conversation_id, duration_secs, charged_micros, transcript, summary, action_items, created_at, ended_at";
 
 function toCall(row: CallRow): Call {
   return { ...row, transcript: JSON.parse(row.transcript) as TranscriptLine[] };
 }
 
-export function insertCall(accountId: string, callerId: string, topics: string): Call {
+export function insertCall(accountId: string, callerId: string, topics: string, title = "", language = "en"): Call {
   const id = randomUUID();
   getDb()
     .prepare(
-      "INSERT INTO calls (id, account_id, caller_id, topics, status, created_at) VALUES (?, ?, ?, ?, 'starting', ?)",
+      "INSERT INTO calls (id, account_id, caller_id, topics, title, language, status, created_at) VALUES (?, ?, ?, ?, ?, ?, 'starting', ?)",
     )
-    .run(id, accountId, callerId, topics, now());
+    .run(id, accountId, callerId, topics, title, language, now());
   return getCall(accountId, id)!;
 }
 

@@ -19,6 +19,13 @@ export const CallerInput = z
     project: z.string().trim().max(2000).default(""),
     budget: z.string().trim().max(120).default(""),
     stage: z.string().trim().max(120).default(""),
+    title: z.string().trim().max(120).default(""),
+    about_you: z.string().trim().max(4000).default(""),
+    dynamic: z.string().trim().max(2000).default(""),
+    caller_location: z.string().trim().max(120).default(""),
+    caller_timezone: z.string().refine(isTimezone, "Pick a valid Caller B time zone").default("Africa/Lagos"),
+    owner_location: z.string().trim().max(120).default(""),
+    owner_timezone: z.string().refine(isTimezone, "Pick a valid Caller A time zone").default("Africa/Lagos"),
   })
   .refine((c) => c.opening !== "custom" || c.custom_opening.length > 0, {
     message: "Write the opening line, or pick another opening",

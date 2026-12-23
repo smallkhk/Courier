@@ -7,8 +7,8 @@ export default async function NewCaller() {
   const voices = voicesFor(user.accountId);
   return (
     <>
-      <h1>Add a caller</h1>
-      <p className="muted">Set this person up once. Next time you only add what today&apos;s call is about.</p>
+      <h1>Call setup</h1>
+      <p className="muted">Set up a practice thread once. Edit reusable notes any time, then tailor today’s call before you start.</p>
       <section className="card">
         <CallerForm
           voices={voices}
@@ -28,6 +28,13 @@ export default async function NewCaller() {
             project: "",
             budget: "",
             stage: "",
+            title: "",
+            about_you: "",
+            dynamic: "",
+            caller_location: "",
+            caller_timezone: "Africa/Lagos",
+            owner_location: "",
+            owner_timezone: "Africa/Lagos",
           }}
         />
       </section>

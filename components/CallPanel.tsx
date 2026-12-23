@@ -15,6 +15,7 @@ type SettleResult = { live: number; processing: number; settled: number; creditM
 type Props = {
   callerId: string;
   callerName: string;
+  defaultTitle: string;
   defaultVoiceId: string;
   defaultLanguage: string;
   voices: Voice[];
@@ -32,6 +33,12 @@ export function CallPanel(props: Props) {
 
 const WRAP_UP =
   "Time to end the call. Finish the point you're on, then say a warm, natural goodbye in your usual style. Keep it short.";
+
+function rebuildOutline(notes: string): string {
+  const items = notes.split(/\n|[.!?](?:\s+|$)/).map((item) => item.trim()).filter(Boolean);
+  if (!items.length) return notes;
+  return items.map((item, index) => `${index + 1}. ${item}`).join("\n");
+}
 
 function clock(secs: number): string {
   const s = Math.max(0, Math.floor(secs));
@@ -55,8 +62,9 @@ function Transcript({ lines, callerName }: { lines: { role: "user" | "agent"; me
   );
 }
 
-function Panel({ callerId, callerName, defaultVoiceId, defaultLanguage, voices, initialCalls, initialCredit }: Props) {
+function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLanguage, voices, initialCalls, initialCredit }: Props) {
   const [topics, setTopics] = useState("");
+  const [title, setTitle] = useState(defaultTitle);
   const [voiceId, setVoiceId] = useState(defaultVoiceId);
   const [language, setLanguage] = useState(defaultLanguage);
   const [calls, setCalls] = useState(initialCalls);
@@ -172,7 +180,7 @@ function Panel({ callerId, callerName, defaultVoiceId, defaultLanguage, voices, 
       await navigator.mediaDevices.getUserMedia({ audio: true });
       const result = await api<{ signedUrl: string; maxSeconds: number }>("/api/calls/start", {
         method: "POST",
-        body: JSON.stringify({ callerId, topics, voiceId, language }),
+        body: JSON.stringify({ callerId, topics, title, voiceId, language }),
       });
       setMaxSeconds(result.maxSeconds);
       conversation.startSession({ signedUrl: result.signedUrl });
@@ -260,7 +268,11 @@ function Panel({ callerId, callerName, defaultVoiceId, defaultLanguage, voices, 
         <h2>Today&apos;s call</h2>
         {lastDone && <Recap call={lastDone} callerName={callerName} />}
         <div>
-          <label htmlFor="topics">What should your AI talk about?</label>
+          <label htmlFor="call-title">1. Call title</label>
+          <input id="call-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={`e.g. Catch up with ${callerName}`} />
+        </div>
+        <div>
+          <label htmlFor="topics">2. Today&apos;s discussion topics</label>
           <textarea
             id="topics"
             rows={4}
@@ -269,6 +281,8 @@ function Panel({ callerId, callerName, defaultVoiceId, defaultLanguage, voices, 
             maxLength={4000}
             placeholder={`e.g. Ask ${callerName} how the new job is going. Remind them about Dad's birthday on Saturday and ask if they can bring the cake.`}
           />
+          <button type="button" className="secondary" style={{ marginTop: 8 }} onClick={() => setTopics(rebuildOutline(topics))} disabled={!topics.trim()}>CallFocus Rebuild</button>
+          <span className="small muted" style={{ marginLeft: 10 }}>Organizes your notes on this device.</span>
         </div>
         <div className="grid2">
           <div>
@@ -339,7 +353,7 @@ function Panel({ callerId, callerName, defaultVoiceId, defaultLanguage, voices, 
                     {c.topics && (
                       <p className="small">
                         <span className="faint">Topics · </span>
-                        {c.topics}
+                        {c.title && <strong>{c.title} · </strong>}{c.topics}
                       </p>
                     )}
                     {c.summary && <div className="memory">{c.summary}</div>}

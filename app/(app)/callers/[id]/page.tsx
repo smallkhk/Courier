@@ -23,7 +23,7 @@ export default async function CallerPage({ params }: { params: Promise<{ id: str
           <h1>{caller.name}</h1>
           <div className="row" style={{ gap: 6 }}>
             {caller.relationship && <span className="pill">{caller.relationship}</span>}
-            {caller.location && <span className="pill">📍 {caller.location}</span>}
+            {(caller.caller_location || caller.location) && <span className="pill">📍 {caller.caller_location || caller.location}</span>}
             <span className="pill">🗣 {languageName(caller.language)}</span>
           </div>
         </div>
@@ -32,6 +32,7 @@ export default async function CallerPage({ params }: { params: Promise<{ id: str
         key={caller.id}
         callerId={caller.id}
         callerName={caller.name}
+        defaultTitle={caller.title || `Catch up with ${caller.name}`}
         defaultVoiceId={voices.some((v) => v.id === caller.voice_id) ? caller.voice_id : voices[0].id}
         defaultLanguage={caller.language}
         voices={voices}

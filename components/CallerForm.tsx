@@ -20,10 +20,13 @@ export function CallerForm({
   const [values, setValues] = useState(initial);
   const [status, setStatus] = useState<{ ok?: string; error?: string }>({});
   const [busy, setBusy] = useState(false);
+  const [dynamicPreset, setDynamicPreset] = useState<"" | "Romantic" | "Friendship" | "Business">(
+    ["Romantic", "Friendship", "Business"].includes(initial.dynamic ?? "") ? initial.dynamic as "Romantic" | "Friendship" | "Business" : "",
+  );
   const timezones = useMemo(() => {
     const zones = Intl.supportedValuesOf("timeZone");
-    return zones.includes(values.timezone) ? zones : [values.timezone, ...zones];
-  }, [values.timezone]);
+    return [...new Set([values.timezone, values.caller_timezone, values.owner_timezone, ...zones])];
+  }, [values.timezone, values.caller_timezone, values.owner_timezone]);
   const set =
     (key: keyof CallerFields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
       setValues({ ...values, [key]: e.target.value });
@@ -62,16 +65,16 @@ export function CallerForm({
     <form className="stack" onSubmit={submit}>
       <div className="grid2">
         <div>
-          <label htmlFor="name">Their name</label>
+          <label htmlFor="name">2. Name of the person being called</label>
           <input id="name" value={values.name} onChange={set("name")} required maxLength={80} />
         </div>
         <div>
-          <label htmlFor="relationship">Who they are to you</label>
+          <label htmlFor="relationship">Relationship (optional)</label>
           <input id="relationship" value={values.relationship} onChange={set("relationship")} maxLength={80} placeholder="e.g. brother, mum, client" />
         </div>
       </div>
       <div>
-        <label>Type</label>
+        <label>Conversation context</label>
         <div className="net-toggle">
           <button type="button" className={values.kind === "personal" ? "active" : ""} onClick={() => setValues({ ...values, kind: "personal" })}>
             👪 Personal
@@ -121,7 +124,20 @@ export function CallerForm({
         </>
       )}
       <div>
-        <label htmlFor="about">About them</label>
+        <label htmlFor="title">1. Default call title</label>
+        <input id="title" value={values.title} onChange={set("title")} maxLength={120} placeholder="e.g. Weekly catch-up" />
+        <p className="small muted">You can change the title for each call. It appears in Recent Calls.</p>
+      </div>
+      <div>
+        <label htmlFor="relationship">Caller relationship</label>
+        <input id="relationship" value={values.relationship} onChange={set("relationship")} maxLength={80} placeholder="Optional, such as friend or colleague" />
+      </div>
+      <div>
+        <label htmlFor="about_you">3. About you</label>
+        <textarea id="about_you" rows={3} value={values.about_you} onChange={set("about_you")} maxLength={4000} placeholder="Reusable notes for this practice thread." />
+      </div>
+      <div>
+        <label htmlFor="about">3. About them</label>
         <textarea
           id="about"
           rows={4}
@@ -132,33 +148,38 @@ export function CallerForm({
         />
       </div>
       <div>
-        <label htmlFor="how_we_talk">How you two talk</label>
-        <textarea
-          id="how_we_talk"
-          rows={3}
-          value={values.how_we_talk}
-          onChange={set("how_we_talk")}
-          maxLength={2000}
-          placeholder="e.g. Very casual, we joke a lot, he calls me 'baby sis', we speak Pidgin."
-        />
+        <label htmlFor="how_we_talk">4. Conversation dynamics</label>
+        <select id="dynamic" value={dynamicPreset} onChange={(e) => {
+          const preset = e.target.value as typeof dynamicPreset;
+          setDynamicPreset(preset);
+          setValues({ ...values, dynamic: preset });
+        }} aria-label="Conversation dynamics preset">
+          <option value="">Custom description</option>
+          <option value="Romantic">Romantic</option>
+          <option value="Friendship">Friendship</option>
+          <option value="Business">Business</option>
+        </select>
+        <textarea rows={3} value={values.how_we_talk} onChange={set("how_we_talk")} maxLength={2000} placeholder="Describe your dynamic, boundaries and usual tone." aria-label="Conversation dynamics description" />
       </div>
       <div className="grid2">
         <div>
-          <label htmlFor="location">Where they are</label>
-          <input id="location" value={values.location} onChange={set("location")} maxLength={120} placeholder="e.g. Abuja" />
+          <label htmlFor="owner_location">6. Caller A location</label>
+          <input id="owner_location" value={values.owner_location} onChange={set("owner_location")} maxLength={120} placeholder="Your call location" />
         </div>
         <div>
-          <label htmlFor="timezone">Their time zone</label>
-          <select id="timezone" value={values.timezone} onChange={set("timezone")}>
-            {timezones.map((tz) => (
-              <option key={tz}>{tz}</option>
-            ))}
+          <label htmlFor="owner_timezone">Caller A time zone</label>
+          <select id="owner_timezone" value={values.owner_timezone} onChange={set("owner_timezone")}>
+            {timezones.map((tz) => <option key={tz}>{tz}</option>)}
           </select>
         </div>
       </div>
       <div className="grid2">
+        <div><label htmlFor="caller_location">Caller B location</label><input id="caller_location" value={values.caller_location} onChange={set("caller_location")} maxLength={120} placeholder="Their location for this call" /></div>
+        <div><label htmlFor="caller_timezone">Caller B time zone</label><select id="caller_timezone" value={values.caller_timezone} onChange={set("caller_timezone")}>{timezones.map((tz) => <option key={tz}>{tz}</option>)}</select></div>
+      </div>
+      <div className="grid2">
         <div>
-          <label htmlFor="language">Call language</label>
+          <label htmlFor="language">7. Call language</label>
           <select id="language" value={values.language} onChange={set("language")}>
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
@@ -168,7 +189,7 @@ export function CallerForm({
           </select>
         </div>
         <div>
-          <label htmlFor="voice_id">Voice</label>
+          <label htmlFor="voice_id">8. Voice</label>
           <select id="voice_id" value={values.voice_id} onChange={set("voice_id")}>
             {voices.map((v) => (
               <option key={v.id} value={v.id}>
@@ -179,7 +200,7 @@ export function CallerForm({
         </div>
       </div>
       <div>
-        <label htmlFor="opening">How the call opens</label>
+        <label htmlFor="opening">Optional opening style</label>
         <select id="opening" value={values.opening} onChange={set("opening")}>
           <option value="wait">Wait for them to say hello, then greet back</option>
           <option value="greet">AI greets first (good morning / afternoon / evening)</option>
@@ -196,7 +217,7 @@ export function CallerForm({
       {status.ok && <p className="ok">{status.ok}</p>}
       <div className="row spread">
         <button type="submit" disabled={busy}>
-          {callerId ? "Save changes" : "Save caller"}
+          {callerId ? "Save changes" : "Save setup"}
         </button>
         {callerId && (
           <button type="button" className="danger" onClick={remove}>

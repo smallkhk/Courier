@@ -115,12 +115,12 @@ export default async function Home() {
                   <Avatar name={name} />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="row spread">
-                      <strong>{c.caller_id && names.get(c.caller_id) ? <Link href={`/callers/${c.caller_id}`} style={{ color: "var(--text)" }}>{name}</Link> : name}</strong>
+                      <strong>{c.title || (c.caller_id && names.get(c.caller_id) ? <Link href={`/callers/${c.caller_id}`} style={{ color: "var(--text)" }}>{name}</Link> : name)}</strong>
                       <span className="small faint">
                         {ago(c.created_at)} · {Math.max(1, Math.ceil(c.duration_secs / 60))} min
                       </span>
                     </div>
-                    {c.summary && <p className="small muted" style={{ margin: "4px 0 0" }}>{c.summary}</p>}
+                    {c.title && <div className="small muted">{c.title} · {c.language.toUpperCase()}</div>}{c.summary && <p className="small muted" style={{ margin: "4px 0 0" }}>{c.summary}</p>}
                   </div>
                 </li>
               );

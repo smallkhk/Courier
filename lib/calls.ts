@@ -87,7 +87,7 @@ export async function settleAccount(accountId: string): Promise<{ settled: numbe
 // signed URL for the browser to connect with.
 export async function startCall(
   accountId: string,
-  input: { callerId: string; topics: string; voiceId: string; language: string },
+  input: { callerId: string; topics: string; title?: string; voiceId: string; language: string },
 ): Promise<{ signedUrl: string; call: Call; maxSeconds: number }> {
   if (!config.callsEnabled) throw new HttpError(503, "Calls are paused for maintenance. Please try again soon.");
   const caller = getCaller(accountId, input.callerId);
@@ -128,7 +128,7 @@ export async function startCall(
       caller,
       topics: input.topics,
       languageCode: input.language,
-      localTime: localTimeLabel(caller.timezone),
+      localTime: localTimeLabel(caller.caller_timezone || caller.timezone),
       memory,
       knowledge: knowledge.filter((k) => k.kind === "text").map((k) => ({ name: k.name, content: k.content })),
       hasDocuments: documents.length > 0,
@@ -157,6 +157,6 @@ export async function startCall(
     setAgentId(accountId, agentId);
   }
 
-  const call = insertCall(accountId, caller.id, input.topics);
+  const call = insertCall(accountId, caller.id, input.topics, input.title?.trim() || caller.name, input.language);
   return { signedUrl: await getSignedUrl(agentId), call, maxSeconds };
 }
