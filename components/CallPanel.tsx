@@ -272,17 +272,19 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
           <input id="call-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder={`e.g. Catch up with ${callerName}`} />
         </div>
         <div>
-          <label htmlFor="topics">2. Today&apos;s discussion topics</label>
+          <label htmlFor="topics">5. What&apos;s today&apos;s call about?</label>
           <textarea
             id="topics"
             rows={4}
             value={topics}
             onChange={(e) => setTopics(e.target.value)}
             maxLength={4000}
-            placeholder={`e.g. Ask ${callerName} how the new job is going. Remind them about Dad's birthday on Saturday and ask if they can bring the cake.`}
+            placeholder={`What do you want to discuss on this specific call? Add rough notes for ${callerName}, such as asking about the new job or making plans for Dad's birthday.`}
           />
-          <button type="button" className="secondary" style={{ marginTop: 8 }} onClick={() => setTopics(rebuildOutline(topics))} disabled={!topics.trim()}>CallFocus Rebuild</button>
-          <span className="small muted" style={{ marginLeft: 10 }}>Organizes your notes on this device.</span>
+          <div style={{ marginTop: 12 }}>
+            <button type="button" className="secondary" onClick={() => setTopics(rebuildOutline(topics))} disabled={!topics.trim()}>CallFocus Rebuild</button>
+            <span className="small muted" style={{ marginLeft: 10 }}>Turn rough notes into a slower, natural call flow before the call starts.</span>
+          </div>
         </div>
         <div className="grid2">
           <div>
