@@ -34,6 +34,15 @@ test("settings fall back to env, save live, and reject bad values", () => {
   settings.saveSetting("callsEnabled", "true");
 });
 
+test("admins can replace the ElevenLabs key without exposing it in settings", () => {
+  settings.saveSetting("elevenLabsApiKey", "test-key-one");
+  assert.equal(settings.getSetting("elevenLabsApiKey"), "test-key-one");
+  assert.equal(settings.allSettings().find((s) => s.key === "elevenLabsApiKey")?.value, "configured");
+  settings.saveSetting("elevenLabsApiKey", "test-key-two");
+  assert.equal(settings.getSetting("elevenLabsApiKey"), "test-key-two");
+  assert.throws(() => settings.validateSetting("elevenLabsApiKey", ""));
+});
+
 test("top-ups can be switched off", () => {
   makeUser("u-top", "top@x.com");
   settings.saveSetting("usdtTrc20Address", "T" + "A".repeat(33));

@@ -24,7 +24,7 @@ export const PUT = route(async (request: Request) => {
   transaction(() => {
     for (const [key, value] of Object.entries(values)) {
       const { before, after } = saveSetting(key, value);
-      if (before !== after) changed.push(`${key}: "${before}" → "${after}"`);
+      if (before !== after) changed.push(SETTINGS.find((s) => s.key === key)?.kind === "secret" ? `${key}: updated` : `${key}: "${before}" → "${after}"`);
     }
   });
   if (changed.length) logAdmin(admin.email, "settings.update", "site", changed.join("; "));

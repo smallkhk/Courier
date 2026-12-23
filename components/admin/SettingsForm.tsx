@@ -11,10 +11,10 @@ const GROUPS: SettingDef["group"][] = ["General", "Pricing", "Calls", "Voice cha
 
 export function SettingsForm({ settings }: { settings: Setting[] }) {
   const router = useRouter();
-  const [values, setValues] = useState(Object.fromEntries(settings.map((s) => [s.key, s.value])));
+  const [values, setValues] = useState(Object.fromEntries(settings.map((s) => [s.key, s.kind === "secret" ? "" : s.value])));
   const [status, setStatus] = useState<{ ok?: string; error?: string }>({});
   const [busy, setBusy] = useState(false);
-  const dirty = settings.filter((s) => values[s.key] !== s.value);
+  const dirty = settings.filter((s) => s.kind === "secret" ? Boolean(values[s.key]) : values[s.key] !== s.value);
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
@@ -62,7 +62,9 @@ export function SettingsForm({ settings }: { settings: Setting[] }) {
                     <input
                       id={s.key}
                       className={s.kind === "trc20" || s.kind === "bep20" ? "mono" : undefined}
-                      type={s.kind === "number" || s.kind === "integer" ? "number" : "text"}
+                      type={s.kind === "number" || s.kind === "integer" ? "number" : s.kind === "secret" ? "password" : "text"}
+                      autoComplete={s.kind === "secret" ? "new-password" : undefined}
+                      placeholder={s.kind === "secret" ? (s.value ? "Key saved. Enter a replacement to change it." : "Enter API key") : undefined}
                       step={s.kind === "number" ? "0.01" : s.kind === "integer" ? "1" : undefined}
                       min={s.min}
                       value={values[s.key]}

@@ -3,6 +3,7 @@
 // call, so the browser only ever receives a short-lived signed URL and can't
 // change what the AI is told.
 import { config } from "./config.ts";
+import { getSetting } from "./settings.ts";
 
 // ELEVENLABS_API_BASE lets tests point the app at a local stand-in.
 export const ELEVENLABS_BASE = process.env.ELEVENLABS_API_BASE || "https://api.elevenlabs.io";
@@ -11,11 +12,11 @@ const BASE = `${ELEVENLABS_BASE}/v1`;
 export class ElevenLabsError extends Error {}
 
 export function elevenLabsConfigured(): boolean {
-  return Boolean(process.env.ELEVENLABS_API_KEY);
+  return Boolean(getSetting("elevenLabsApiKey"));
 }
 
 function key(): string {
-  const value = process.env.ELEVENLABS_API_KEY;
+  const value = getSetting("elevenLabsApiKey");
   if (!value) throw new ElevenLabsError("ELEVENLABS_API_KEY is not set");
   return value;
 }

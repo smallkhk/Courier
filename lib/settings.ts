@@ -3,7 +3,7 @@
 // a value, which is stored in the database and takes effect immediately.
 import { kvGet, kvSet } from "./db.ts";
 
-type Kind = "text" | "number" | "integer" | "boolean" | "trc20" | "bep20";
+type Kind = "text" | "secret" | "number" | "integer" | "boolean" | "trc20" | "bep20";
 
 export type SettingDef = {
   key: string;
@@ -17,6 +17,7 @@ export type SettingDef = {
 };
 
 export const SETTINGS: SettingDef[] = [
+  { key: "elevenLabsApiKey", label: "ElevenLabs API key", help: "Stored privately for server-side calls. Leave blank to keep the current key.", kind: "secret", env: "ELEVENLABS_API_KEY", fallback: "", group: "AI and voice" },
   { key: "platformName", label: "Site name", help: "Shown in the header and page titles.", kind: "text", env: "PLATFORM_NAME", fallback: "CallMate", group: "General" },
   { key: "announcement", label: "Announcement banner", help: "Shown to every signed-in user. Leave empty to hide.", kind: "text", fallback: "", group: "General" },
   { key: "signupsOpen", label: "New sign-ups allowed", help: "Turn off to stop new accounts being created.", kind: "boolean", fallback: "true", group: "General" },
@@ -69,6 +70,9 @@ export function validateSetting(key: string, raw: string): string {
   const d = def(key);
   const value = raw.trim();
   switch (d.kind) {
+    case "secret":
+      if (!value || value.length > 500) throw new Error(`${d.label} must be between 1 and 500 characters`);
+      return value;
     case "text":
       if (value.length > 500) throw new Error(`${d.label}: keep it under 500 characters`);
       if (key !== "announcement" && !value) throw new Error(`${d.label} can't be empty`);
@@ -101,5 +105,8 @@ export function saveSetting(key: string, raw: string): { before: string; after: 
 }
 
 export function allSettings(): (SettingDef & { value: string })[] {
-  return SETTINGS.map((s) => ({ ...s, value: getSetting(s.key) }));
+  return SETTINGS.map((s) => ({
+    ...s,
+    value: s.kind === "secret" ? (getSetting(s.key) ? "configured" : "") : getSetting(s.key),
+  }));
 }
