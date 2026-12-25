@@ -1,4 +1,5 @@
 import { CallerForm } from "@/components/CallerForm";
+import { config, formatUsd } from "@/lib/config.ts";
 import { pageUser } from "@/lib/page-auth.ts";
 import { voicesFor } from "@/lib/voices.ts";
 
@@ -12,6 +13,7 @@ export default async function NewCaller() {
       <section className="card">
         <CallerForm
           voices={voices}
+          normalVoiceRate={formatUsd(config.pricePerMinuteMicros)}
           showTopics
           initial={{
             name: "",

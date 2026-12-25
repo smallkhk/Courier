@@ -12,11 +12,13 @@ export function CallerForm({
   callerId,
   initial,
   voices,
+  normalVoiceRate,
   showTopics = false,
 }: {
   callerId?: string;
   initial: CallerFields;
   voices: Voice[];
+  normalVoiceRate: string;
   showTopics?: boolean;
 }) {
   const router = useRouter();
@@ -24,6 +26,7 @@ export function CallerForm({
   const [status, setStatus] = useState<{ ok?: string; error?: string }>({});
   const [busy, setBusy] = useState(false);
   const [todayTopics, setTodayTopics] = useState("");
+  const [refreshMessage, setRefreshMessage] = useState("");
   const [dynamicPreset, setDynamicPreset] = useState(() => ({ Romantic: "Romantic Call", Friendship: "Friendship Call", Business: "Business Call" }[initial.dynamic ?? ""] ?? initial.dynamic ?? ""));
   const timezones = useMemo(() => {
     const zones = Intl.supportedValuesOf("timeZone");
@@ -33,11 +36,13 @@ export function CallerForm({
   const maleVoices = standardVoices.filter((voice) => /\bmale\b/i.test(voice.description));
   const femaleVoices = standardVoices.filter((voice) => /\bfemale\b/i.test(voice.description));
   const savedVoices = voices.filter((voice) => voice.source !== "default");
+  const customVoices = savedVoices.filter((voice) => voice.source === "clone");
   const activeGroup = maleVoices.some((voice) => voice.id === values.voice_id)
     ? "male"
     : femaleVoices.some((voice) => voice.id === values.voice_id)
       ? "female"
       : "saved";
+  const selectionValue = activeGroup === "saved" ? values.voice_id : "normal";
   const set =
     (key: keyof CallerFields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
       setValues({ ...values, [key]: e.target.value });
@@ -212,12 +217,34 @@ export function CallerForm({
         </select>
       </div>
       <section className="setup-voice-section">
-        <div className="row spread setup-voice-heading">
-          <div>
-            <label>8. Voice selection</label>
-            <p className="small muted">Use a standard Male/Female voice or choose one of your saved voices below.</p>
-          </div>
-          <span className="small muted">Selected voice is used for this call thread.</span>
+        <div>
+          <h2 className="setup-voice-title">8. Use your own saved voice</h2>
+          <p className="small muted">Choose one of your saved voice profiles for this call, or keep using a normal Male/Female voice.</p>
+        </div>
+        <div className="row setup-voice-actions">
+          <Link className="button secondary" href="/voices#my-voices">Manage my voice slots</Link>
+          <button type="button" className="secondary" onClick={() => { router.refresh(); setRefreshMessage("Saved voices refreshed."); }}>Refresh saved voices</button>
+        </div>
+        {refreshMessage && <p className="small ok" role="status">{refreshMessage}</p>}
+        <div>
+          <label htmlFor="voice_id">Voice selection</label>
+          <select
+            id="voice_id"
+            value={selectionValue}
+            onChange={(event) => {
+              const selected = event.target.value;
+              if (selected === "normal") {
+                const fallback = maleVoices[0]?.id ?? femaleVoices[0]?.id ?? voices[0]?.id ?? "";
+                setValues({ ...values, voice_id: standardVoices.some((voice) => voice.id === values.voice_id) ? values.voice_id : fallback });
+              } else {
+                setValues({ ...values, voice_id: selected });
+              }
+            }}
+          >
+            <option value="normal">Use normal Male / Female voice</option>
+            {savedVoices.length > 0 && <optgroup label="Your saved voice profiles">{savedVoices.map((voice) => <option key={voice.id} value={voice.id}>{voice.name}{voice.source === "clone" ? " · Your voice" : ""}</option>)}</optgroup>}
+          </select>
+          <p className="small muted" style={{ marginTop: 6 }}>Normal voice rate: {normalVoiceRate} per minute, charged by the second. Your standard Male/Female voices remain available.</p>
         </div>
         <div className="setup-voice-grid">
           {([
@@ -227,30 +254,21 @@ export function CallerForm({
             const selected = choices.find((voice) => voice.id === values.voice_id) ?? choices[0];
             if (!selected) return null;
             return (
-              <div key={key} className={`setup-voice-card ${activeGroup === key ? "active" : ""}`}>
-                <button
-                  type="button"
-                  className="setup-voice-main"
-                  aria-pressed={activeGroup === key}
-                  onClick={() => setValues({ ...values, voice_id: selected.id })}
-                >
-                  <span className="setup-voice-gender">{label}</span>
-                  <strong>{selected.name}</strong>
-                  <small>{selected.description}</small>
-                </button>
-                <label className="small muted" htmlFor={`voice-${key}`}>Choose {label.toLowerCase()} voice</label>
-                <select
-                  id={`voice-${key}`}
-                  value={selected.id}
-                  onChange={(event) => setValues({ ...values, voice_id: event.target.value })}
-                >
-                  {choices.map((voice) => <option key={voice.id} value={voice.id}>{voice.name}</option>)}
-                </select>
-              </div>
+              <button
+                type="button"
+                key={key}
+                className={`setup-voice-card ${activeGroup === key ? "active" : ""}`}
+                aria-pressed={activeGroup === key}
+                onClick={() => setValues({ ...values, voice_id: selected.id })}
+              >
+                <span className="setup-voice-gender">{label}</span>
+                <strong>{selected.name}</strong>
+                <small>{selected.description}</small>
+              </button>
             );
           })}
         </div>
-        {savedVoices.length > 0 ? (
+        {savedVoices.length > 0 && (
           <div className="setup-saved-voices">
             <div className="small muted">YOUR SAVED VOICES</div>
             <div className="setup-saved-grid">
@@ -268,9 +286,19 @@ export function CallerForm({
               ))}
             </div>
           </div>
-        ) : (
-          <p className="small muted setup-saved-voices">Want to use your own voice profile? <Link href="/voices">Manage saved voices</Link>.</p>
         )}
+        <div className="setup-create-voice">
+          <div>
+            <h3>Create your own AI voice</h3>
+            {customVoices.length === 0 ? (
+              <p className="small muted">No custom AI voice profiles yet. Your normal Male and Female choices still work.</p>
+            ) : (
+              <p className="small muted">You have {customVoices.length} consent-verified personal voice profile{customVoices.length === 1 ? "" : "s"} saved.</p>
+            )}
+            <p className="small muted">Create a profile from your own voice with the existing consent check.</p>
+          </div>
+          <Link className="button secondary" href="/voices#voice-creator">+ Create voice</Link>
+        </div>
       </section>
       <div>
         <label htmlFor="opening">Optional opening style</label>

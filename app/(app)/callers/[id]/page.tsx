@@ -3,7 +3,7 @@ import { Avatar } from "@/components/Avatar";
 import { CallerForm } from "@/components/CallerForm";
 import { CallPanel } from "@/components/CallPanel";
 import { languageName } from "@/lib/languages.ts";
-import { config } from "@/lib/config.ts";
+import { config, formatUsd } from "@/lib/config.ts";
 import { pageUser } from "@/lib/page-auth.ts";
 import { getCaller, getCredit, listCalls } from "@/lib/repo.ts";
 import { voicesFor } from "@/lib/voices.ts";
@@ -47,7 +47,7 @@ export default async function CallerPage({ params }: { params: Promise<{ id: str
             <span className="chev">›</span> <strong>Edit {caller.name}&apos;s details</strong>
           </summary>
           <div style={{ marginTop: 8 }}>
-            <CallerForm callerId={caller.id} initial={fields} voices={voices} />
+            <CallerForm callerId={caller.id} initial={fields} voices={voices} normalVoiceRate={formatUsd(config.pricePerMinuteMicros)} />
           </div>
         </details>
       </section>

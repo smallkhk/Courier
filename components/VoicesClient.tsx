@@ -34,7 +34,7 @@ export function VoicesClient({
   const router = useRouter();
   return (
     <>
-      <section className="card">
+      <section className="card" id="my-voices">
         <h2>My voices</h2>
         {saved.length === 0 && (
           <div className="empty">
@@ -280,7 +280,7 @@ function CloneVoice({ enabled, onDone }: { enabled: boolean; onDone: () => void 
   }
 
   return (
-    <section className="card card-glow stack">
+    <section className="card card-glow stack" id="voice-creator">
       <div>
         <h2 style={{ marginBottom: 2 }}>✨ Clone your voice</h2>
         <p className="small muted">Your AI can sound exactly like you.</p>
