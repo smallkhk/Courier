@@ -147,7 +147,12 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
         return next;
       });
     },
-    onError: (message) => setError(message),
+    onError: (message, context) => {
+      const details = context && typeof context === "object" ? context as { closeCode?: unknown; closeReason?: unknown } : undefined;
+      const closeCode = typeof details?.closeCode === "number" ? ` (WebSocket close code ${details.closeCode})` : "";
+      const closeReason = typeof details?.closeReason === "string" && details.closeReason ? `: ${details.closeReason.slice(0, 160)}` : "";
+      setError(`${message}${closeCode}${closeReason}`);
+    },
     onDisconnect: () => {
       connectedAt.current = null;
       void settle();
