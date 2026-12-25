@@ -10,9 +10,12 @@ export const ELEVENLABS_BASE = process.env.ELEVENLABS_API_BASE || "https://api.e
 const BASE = `${ELEVENLABS_BASE}/v1`;
 
 export class ElevenLabsError extends Error {
-  constructor(message: string, readonly status?: number) {
+  readonly status?: number;
+
+  constructor(message: string, status?: number) {
     super(message);
     this.name = "ElevenLabsError";
+    this.status = status;
   }
 }
 
