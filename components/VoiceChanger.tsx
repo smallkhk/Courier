@@ -6,6 +6,7 @@ import { usd } from "./api";
 import { ChangerEngine } from "./changerEngine";
 import { MicIcon } from "./Icons";
 import { Orb } from "./Orb";
+import { EXPRESSIONS, type ExpressionId } from "@/lib/expression.ts";
 
 type Mode = "fast" | "natural";
 type Status = "off" | "connecting" | "live";
@@ -53,6 +54,7 @@ export function VoiceChanger({
 }) {
   const [mode, setMode] = useState<Mode>("fast");
   const [voiceId, setVoiceId] = useState(voices[0]?.id ?? "");
+  const [expression, setExpression] = useState<ExpressionId>("natural");
   const [inputs, setInputs] = useState<MediaDeviceInfo[]>([]);
   const [outputs, setOutputs] = useState<MediaDeviceInfo[]>([]);
   const [micId, setMicId] = useState("");
@@ -188,7 +190,7 @@ export function VoiceChanger({
         setOutLevel(e.data.level);
       };
 
-      const run = new ChangerEngine(mode, voiceId, {
+      const run = new ChangerEngine(mode, voiceId, expression, {
         onLive: () => setStatus("live"),
         onAudio: (pcm) => {
           for (const p of players.current) {
@@ -321,6 +323,13 @@ export function VoiceChanger({
                 ))}
             </select>
           </div>
+        </div>
+        <div>
+          <label htmlFor="cv-expression">Expression</label>
+          <select id="cv-expression" value={expression} onChange={(e) => setExpression(e.target.value as ExpressionId)} disabled={status !== "off"}>
+            {EXPRESSIONS.map((item) => <option key={item.id} value={item.id}>{item.label} · {item.note}</option>)}
+          </select>
+          <p className="small muted" style={{ marginTop: 5 }}>Adjusts vocal style strength in both modes. Natural mode also follows the emotion in your original voice; Fast mode changes delivery variation.</p>
         </div>
         <div>
           <label htmlFor="cv-out">Send the new voice to</label>

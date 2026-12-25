@@ -9,6 +9,7 @@ import { api, usd } from "./api";
 import { prepareCallMedia } from "./call-media";
 import { HangUpIcon, MicIcon, MicOffIcon, PhoneIcon, WaveHandIcon } from "./Icons";
 import { Orb } from "./Orb";
+import { EXPRESSIONS, type ExpressionId } from "@/lib/expression.ts";
 
 type Line = { key: string; role: "user" | "agent"; message: string };
 type SettleResult = { live: number; processing: number; settled: number; creditMicros: number; calls: Call[] };
@@ -74,6 +75,7 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
   const [title, setTitle] = useState(defaultTitle);
   const [voiceId, setVoiceId] = useState(defaultVoiceId);
   const [language, setLanguage] = useState(defaultLanguage);
+  const [expression, setExpression] = useState<ExpressionId>("natural");
   const [calls, setCalls] = useState(initialCalls);
   const [credit, setCredit] = useState(initialCredit);
   const [lines, setLines] = useState<Line[]>([]);
@@ -97,6 +99,11 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
       setTopics(draft);
       localStorage.removeItem(draftKey);
     }
+  }, [callerId]);
+
+  useEffect(() => {
+    const saved = localStorage.getItem(`callmate:expression:${callerId}`);
+    if (saved && EXPRESSIONS.some((item) => item.id === saved)) setExpression(saved as ExpressionId);
   }, [callerId]);
 
   async function settle() {
@@ -200,7 +207,7 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
       const sessionContext = await prepareCallMedia(referenceFiles, language, setMediaProgress);
       const result = await api<{ signedUrl: string; maxSeconds: number }>("/api/calls/start", {
         method: "POST",
-        body: JSON.stringify({ callerId, topics, sessionContext, mediaCount: referenceFiles.length, title, voiceId, language }),
+        body: JSON.stringify({ callerId, topics, sessionContext, mediaCount: referenceFiles.length, title, voiceId, language, expression }),
       });
       setMaxSeconds(result.maxSeconds);
       conversation.startSession({ signedUrl: result.signedUrl });
@@ -306,6 +313,17 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
             <button type="button" className="secondary" onClick={() => setTopics(rebuildOutline(topics))} disabled={!topics.trim()}>CallFocus Rebuild</button>
             <span className="small muted" style={{ marginLeft: 10 }}>Turn rough notes into a slower, natural call flow before the call starts.</span>
           </div>
+        </div>
+        <div>
+          <label htmlFor="call-expression">Voice expression for this call</label>
+          <select id="call-expression" value={expression} onChange={(event) => {
+            const selected = event.target.value as ExpressionId;
+            setExpression(selected);
+            localStorage.setItem(`callmate:expression:${callerId}`, selected);
+          }}>
+            {EXPRESSIONS.map((item) => <option key={item.id} value={item.id}>{item.label} · {item.note}</option>)}
+          </select>
+          <p className="small muted" style={{ marginTop: 5 }}>Sets the delivery style for this call. Your choice is remembered for this caller.</p>
         </div>
         <div>
           <label htmlFor="call-media">Screenshots or screen recording for this call (optional)</label>

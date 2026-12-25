@@ -9,6 +9,7 @@
 //          one after another, converted audio streamed back.
 import { SpeechChunker, StableWords, concat, fromBase64, toBase64 } from "@/lib/changer-audio.ts";
 import { api } from "./api";
+import { getExpression, type ExpressionId } from "@/lib/expression.ts";
 
 export type EngineEvents = {
   onLive: () => void;
@@ -37,6 +38,7 @@ export class ChangerEngine {
   private events: EngineEvents;
   private mode: "fast" | "natural";
   private voiceId: string;
+  private expression: ExpressionId;
 
   // fast
   private stt: WebSocket | null = null;
@@ -55,9 +57,10 @@ export class ChangerEngine {
   private chain: Promise<void> = Promise.resolve();
   private aborter = new AbortController();
 
-  constructor(mode: "fast" | "natural", voiceId: string, events: EngineEvents) {
+  constructor(mode: "fast" | "natural", voiceId: string, expression: ExpressionId, events: EngineEvents) {
     this.mode = mode;
     this.voiceId = voiceId;
+    this.expression = expression;
     this.events = events;
   }
 
@@ -245,7 +248,7 @@ export class ChangerEngine {
         socket.send(
           JSON.stringify({
             text: " ",
-            voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0, use_speaker_boost: true, speed: 1 },
+            voice_settings: { stability: getExpression(this.expression).stability, similarity_boost: 0.8, style: getExpression(this.expression).style, use_speaker_boost: true, speed: 1 },
             // Small first chunks so the voice starts as early as possible.
             generation_config: { chunk_length_schedule: [50, 90, 120, 150] },
           }),
@@ -287,7 +290,7 @@ export class ChangerEngine {
     if (this.ended) return;
     let response: Response;
     try {
-      response = await fetch(`/api/changer/convert?session=${encodeURIComponent(this.sessionId)}`, {
+      response = await fetch(`/api/changer/convert?session=${encodeURIComponent(this.sessionId)}&expression=${encodeURIComponent(this.expression)}`, {
         method: "POST",
         headers: { "Content-Type": "application/octet-stream" },
         body: new Uint8Array(phrase.slice().buffer),

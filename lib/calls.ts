@@ -1,5 +1,6 @@
 import { HttpError } from "./errors.ts";
 import { buildCallPrompt, localTimeLabel, timeGreeting } from "./call-prompt.ts";
+import { getExpression, type ExpressionId } from "./expression.ts";
 import { config } from "./config.ts";
 import { now } from "./db.ts";
 import {
@@ -87,7 +88,7 @@ export async function settleAccount(accountId: string): Promise<{ settled: numbe
 // signed URL for the browser to connect with.
 export async function startCall(
   accountId: string,
-  input: { callerId: string; topics: string; sessionContext?: string; mediaCount?: number; title?: string; voiceId: string; language: string },
+  input: { callerId: string; topics: string; sessionContext?: string; mediaCount?: number; title?: string; voiceId: string; language: string; expression?: ExpressionId },
 ): Promise<{ signedUrl: string; call: Call; maxSeconds: number }> {
   if (!config.callsEnabled) throw new HttpError(503, "Calls are paused for maintenance. Please try again soon.");
   const caller = getCaller(accountId, input.callerId);
@@ -126,6 +127,7 @@ export async function startCall(
     .filter(Boolean)
     .join("\n\n");
   const callSettings = getCallSettings(accountId);
+  const expression = getExpression(input.expression);
   const knowledge = listKnowledge(accountId);
   const documents = knowledge
     .filter((k) => k.kind !== "text" && k.el_doc_id)
@@ -136,6 +138,7 @@ export async function startCall(
       caller,
       topics: callTopics,
       languageCode: input.language,
+      expression: input.expression,
       localTime: localTimeLabel(caller.caller_timezone || caller.timezone),
       memory,
       knowledge: knowledge.filter((k) => k.kind === "text").map((k) => ({ name: k.name, content: k.content })),
@@ -150,6 +153,7 @@ export async function startCall(
       speed: callSettings.voice_speed,
       stability: callSettings.voice_stability,
       similarity: callSettings.voice_similarity,
+      style: expression.style,
     },
     turn: { eagerness: callSettings.turn_eagerness, timeoutSeconds: callSettings.turn_timeout },
     autoHangup: Boolean(callSettings.auto_hangup),

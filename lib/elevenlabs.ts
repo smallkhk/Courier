@@ -44,7 +44,7 @@ export type AgentSettings = {
   language: string;
   voiceId: string;
   maxDurationSeconds: number;
-  voice?: { speed: number; stability: number; similarity: number };
+  voice?: { speed: number; stability: number; similarity: number; style?: number };
   turn?: { eagerness: "patient" | "normal" | "eager"; timeoutSeconds: number };
   // Lets the AI hang up by itself once the goodbye is said.
   autoHangup?: boolean;
@@ -89,7 +89,7 @@ export function agentBody(name: string, s: AgentSettings) {
       tts: {
         voice_id: s.voiceId,
         model_id: agentTtsModel(config.ttsModel, s.language),
-        ...(s.voice ? { speed: s.voice.speed, stability: s.voice.stability, similarity_boost: s.voice.similarity } : {}),
+        ...(s.voice ? { speed: s.voice.speed, stability: s.voice.stability, similarity_boost: s.voice.similarity, ...(s.voice.style !== undefined ? { style: s.voice.style } : {}) } : {}),
       },
       ...(s.turn ? { turn: { turn_eagerness: s.turn.eagerness, turn_timeout: s.turn.timeoutSeconds } } : {}),
       conversation: { max_duration_seconds: s.maxDurationSeconds },
@@ -255,11 +255,12 @@ export async function singleUseToken(type: "realtime_scribe" | "tts_websocket"):
 
 // Natural-mode voice change for one phrase of 16 kHz 16-bit mono PCM.
 // Returns the streaming response so converted audio can be passed straight on.
-export async function voiceChangeStream(voiceId: string, pcm: Uint8Array<ArrayBuffer>): Promise<Response> {
+export async function voiceChangeStream(voiceId: string, pcm: Uint8Array<ArrayBuffer>, voiceSettings?: { stability: number; style: number }): Promise<Response> {
   const form = new FormData();
   form.set("model_id", "eleven_multilingual_sts_v2");
   form.set("file_format", "pcm_s16le_16");
   form.set("remove_background_noise", "false");
+  if (voiceSettings) form.set("voice_settings", JSON.stringify({ ...voiceSettings, similarity_boost: 0.8, use_speaker_boost: true }));
   form.append("audio", new Blob([pcm], { type: "application/octet-stream" }), "phrase.pcm");
   const response = await fetch(`${BASE}/voice-changer/${encodeURIComponent(voiceId)}/stream?output_format=pcm_16000`, {
     method: "POST",

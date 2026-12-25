@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth.ts";
 import { startCall } from "@/lib/calls.ts";
 import { json, readJson, route } from "@/lib/http.ts";
 import { isLanguage } from "@/lib/languages.ts";
+import { isExpression } from "@/lib/expression.ts";
 
 const Body = z.object({
   callerId: z.string().min(1),
@@ -12,6 +13,7 @@ const Body = z.object({
   title: z.string().trim().max(120).default(""),
   voiceId: z.string().min(1),
   language: z.string().refine(isLanguage, "Pick a language from the list"),
+  expression: z.string().refine(isExpression, "Pick a voice expression").default("natural"),
 });
 
 export const POST = route(async (request: Request) => {

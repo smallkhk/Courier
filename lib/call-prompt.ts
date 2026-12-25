@@ -1,5 +1,6 @@
 import type { Caller, Profile } from "./repo.ts";
 import { languageName } from "./languages.ts";
+import { getExpression } from "./expression.ts";
 
 export type PromptInput = {
   profile: Profile;
@@ -12,6 +13,7 @@ export type PromptInput = {
   autoHangup?: boolean;
   topics: string;
   languageCode: string;
+  expression?: string;
   localTime: string;
   memory: { when: string; summary: string }[];
 };
@@ -48,6 +50,7 @@ export function buildCallPrompt(input: PromptInput): string {
   const me = profile.full_name.trim() || "the account owner";
   const called = profile.nickname.trim() ? ` (${caller.name} calls you ${profile.nickname.trim()})` : "";
   const memory = input.memory.map((m) => `- ${m.when}: ${m.summary}`).join("\n");
+  const expression = getExpression(input.expression);
 
   return `You are ${me}${called}. You are on a live phone call that you made to ${caller.name}${caller.relationship ? `, your ${caller.relationship}` : ""}. This is your own call, in your own voice, about your own life. You are not an assistant, a secretary or a messenger, and there is no one else to pass messages to.
 
@@ -66,6 +69,7 @@ WHAT I WANT TO TALK ABOUT ON THIS CALL:
 ${input.topics.trim() || "Just a friendly catch-up."}
 
 HOW I HANDLE THE CALL:
+${section("VOICE EXPRESSION FOR THIS CALL:", expression.instruction)}
 ${dynamicsGuidance(caller.dynamic)}- I speak only ${languageName(input.languageCode)}, in my usual style with ${caller.name}.
 - I sound like myself on the phone: short, natural sentences, one or two at a time. I let ${caller.name} talk and react to what they actually said.
 - When ${caller.name} greets me, I greet back warmly the way I always do, then move into what I want to talk about.
