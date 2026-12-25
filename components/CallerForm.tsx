@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { CallerFields } from "@/lib/repo.ts";
@@ -28,6 +29,15 @@ export function CallerForm({
     const zones = Intl.supportedValuesOf("timeZone");
     return [...new Set([values.timezone, values.caller_timezone, values.owner_timezone, ...zones])];
   }, [values.timezone, values.caller_timezone, values.owner_timezone]);
+  const standardVoices = voices.filter((voice) => voice.source === "default");
+  const maleVoices = standardVoices.filter((voice) => /\bmale\b/i.test(voice.description));
+  const femaleVoices = standardVoices.filter((voice) => /\bfemale\b/i.test(voice.description));
+  const savedVoices = voices.filter((voice) => voice.source !== "default");
+  const activeGroup = maleVoices.some((voice) => voice.id === values.voice_id)
+    ? "male"
+    : femaleVoices.some((voice) => voice.id === values.voice_id)
+      ? "female"
+      : "saved";
   const set =
     (key: keyof CallerFields) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
       setValues({ ...values, [key]: e.target.value });
@@ -191,28 +201,77 @@ export function CallerForm({
         <div><label htmlFor="caller_location">Caller B location</label><input id="caller_location" value={values.caller_location} onChange={set("caller_location")} maxLength={120} placeholder="Their location for this call" /></div>
         <div><label htmlFor="caller_timezone">Caller B time zone</label><select id="caller_timezone" value={values.caller_timezone} onChange={set("caller_timezone")}>{timezones.map((tz) => <option key={tz}>{tz}</option>)}</select></div>
       </div>
-      <div className="grid2">
-        <div>
-          <label htmlFor="language">7. Call language</label>
-          <select id="language" value={values.language} onChange={set("language")}>
-            {LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="voice_id">8. Voice</label>
-          <select id="voice_id" value={values.voice_id} onChange={set("voice_id")}>
-            {voices.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name} ({v.description})
-              </option>
-            ))}
-          </select>
-        </div>
+      <div>
+        <label htmlFor="language">7. Call language</label>
+        <select id="language" value={values.language} onChange={set("language")}>
+          {LANGUAGES.map((l) => (
+            <option key={l.code} value={l.code}>
+              {l.name}
+            </option>
+          ))}
+        </select>
       </div>
+      <section className="setup-voice-section">
+        <div className="row spread setup-voice-heading">
+          <div>
+            <label>8. Voice selection</label>
+            <p className="small muted">Use a standard Male/Female voice or choose one of your saved voices below.</p>
+          </div>
+          <span className="small muted">Selected voice is used for this call thread.</span>
+        </div>
+        <div className="setup-voice-grid">
+          {([
+            { key: "male", label: "Male", choices: maleVoices },
+            { key: "female", label: "Female", choices: femaleVoices },
+          ] as const).map(({ key, label, choices }) => {
+            const selected = choices.find((voice) => voice.id === values.voice_id) ?? choices[0];
+            if (!selected) return null;
+            return (
+              <div key={key} className={`setup-voice-card ${activeGroup === key ? "active" : ""}`}>
+                <button
+                  type="button"
+                  className="setup-voice-main"
+                  aria-pressed={activeGroup === key}
+                  onClick={() => setValues({ ...values, voice_id: selected.id })}
+                >
+                  <span className="setup-voice-gender">{label}</span>
+                  <strong>{selected.name}</strong>
+                  <small>{selected.description}</small>
+                </button>
+                <label className="small muted" htmlFor={`voice-${key}`}>Choose {label.toLowerCase()} voice</label>
+                <select
+                  id={`voice-${key}`}
+                  value={selected.id}
+                  onChange={(event) => setValues({ ...values, voice_id: event.target.value })}
+                >
+                  {choices.map((voice) => <option key={voice.id} value={voice.id}>{voice.name}</option>)}
+                </select>
+              </div>
+            );
+          })}
+        </div>
+        {savedVoices.length > 0 ? (
+          <div className="setup-saved-voices">
+            <div className="small muted">YOUR SAVED VOICES</div>
+            <div className="setup-saved-grid">
+              {savedVoices.map((voice) => (
+                <button
+                  type="button"
+                  key={voice.id}
+                  className={`setup-saved-card ${values.voice_id === voice.id ? "active" : ""}`}
+                  aria-pressed={values.voice_id === voice.id}
+                  onClick={() => setValues({ ...values, voice_id: voice.id })}
+                >
+                  <strong>{voice.name}</strong>
+                  <small>{voice.description || "Saved voice profile"}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className="small muted setup-saved-voices">Want to use your own voice profile? <Link href="/voices">Manage saved voices</Link>.</p>
+        )}
+      </section>
       <div>
         <label htmlFor="opening">Optional opening style</label>
         <select id="opening" value={values.opening} onChange={set("opening")}>
