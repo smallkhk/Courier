@@ -9,7 +9,12 @@ import { getSetting } from "./settings.ts";
 export const ELEVENLABS_BASE = process.env.ELEVENLABS_API_BASE || "https://api.elevenlabs.io";
 const BASE = `${ELEVENLABS_BASE}/v1`;
 
-export class ElevenLabsError extends Error {}
+export class ElevenLabsError extends Error {
+  constructor(message: string, readonly status?: number) {
+    super(message);
+    this.name = "ElevenLabsError";
+  }
+}
 
 export function elevenLabsConfigured(): boolean {
   return Boolean(getSetting("elevenLabsApiKey"));
@@ -30,7 +35,7 @@ async function call<T>(path: string, init: RequestInit = {}): Promise<T> {
   });
   if (!response.ok) {
     const body = await response.text().catch(() => "");
-    throw new ElevenLabsError(`ElevenLabs ${init.method ?? "GET"} ${path} failed: ${response.status} ${body.slice(0, 300)}`);
+    throw new ElevenLabsError(`ElevenLabs ${init.method ?? "GET"} ${path} failed: ${response.status} ${body.slice(0, 300)}`, response.status);
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
@@ -270,7 +275,7 @@ export async function voiceChangeStream(voiceId: string, pcm: Uint8Array<ArrayBu
   });
   if (!response.ok || !response.body) {
     const body = await response.text().catch(() => "");
-    throw new ElevenLabsError(`ElevenLabs voice changer failed: ${response.status} ${body.slice(0, 300)}`);
+    throw new ElevenLabsError(`ElevenLabs voice changer failed: ${response.status} ${body.slice(0, 300)}`, response.status);
   }
   return response;
 }

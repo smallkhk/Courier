@@ -5,6 +5,7 @@ import { config } from "./config.ts";
 import { now } from "./db.ts";
 import {
   createAgent,
+  ElevenLabsError,
   getConversation,
   getSignedUrl,
   listConversations,
@@ -13,6 +14,7 @@ import {
 } from "./elevenlabs.ts";
 import {
   abandonStaleCalls,
+  clearAgentId,
   getAgentId,
   getCaller,
   getCallSettings,
@@ -45,6 +47,10 @@ export function allowedSeconds(creditMicros: number): number {
   return Math.min(config.maxCallSeconds, affordable);
 }
 
+function isMissingAgent(error: unknown): error is ElevenLabsError {
+  return error instanceof ElevenLabsError && error.status === 404 && /document_not_found|agent.*not found/i.test(error.message);
+}
+
 // Bills every finished conversation on the account's agent that hasn't been
 // billed yet. ElevenLabs is the source of truth for which calls happened and
 // how long they ran, so closing the tab early can't skip billing.
@@ -54,7 +60,18 @@ export async function settleAccount(accountId: string): Promise<{ settled: numbe
   let settled = 0;
   let live = 0;
   let processing = 0;
-  for (const summary of await listConversations(agentId)) {
+  let conversations;
+  try {
+    conversations = await listConversations(agentId);
+  } catch (error) {
+    if (!isMissingAgent(error)) throw error;
+    // The account's saved ElevenLabs agent was deleted or belongs to a
+    // different workspace/API key. Clear only this stale reference; the next
+    // call creates a new agent using the current account settings.
+    clearAgentId(accountId, agentId);
+    return { settled: 0, live: 0, processing: 0 };
+  }
+  for (const summary of conversations) {
     if (summary.status === "initiated" || summary.status === "in-progress") {
       live++;
       continue;
@@ -163,8 +180,15 @@ export async function startCall(
   const name = `${config.platformName} ${accountId}`;
   let agentId = getAgentId(accountId);
   if (agentId) {
-    await updateAgent(agentId, name, settings);
-  } else {
+    try {
+      await updateAgent(agentId, name, settings);
+    } catch (error) {
+      if (!isMissingAgent(error)) throw error;
+      clearAgentId(accountId, agentId);
+      agentId = null;
+    }
+  }
+  if (!agentId) {
     agentId = await createAgent(name, settings);
     setAgentId(accountId, agentId);
   }

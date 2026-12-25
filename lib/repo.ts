@@ -146,6 +146,10 @@ export function setAgentId(accountId: string, agentId: string): void {
   getDb().prepare("UPDATE accounts SET agent_id = ? WHERE id = ?").run(agentId, accountId);
 }
 
+export function clearAgentId(accountId: string, expectedAgentId: string): void {
+  getDb().prepare("UPDATE accounts SET agent_id = NULL WHERE id = ? AND agent_id = ?").run(accountId, expectedAgentId);
+}
+
 // Adds (positive) or deducts (negative) credit and writes the ledger row.
 export function applyCredit(
   accountId: string,
