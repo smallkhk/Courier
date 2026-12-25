@@ -44,7 +44,9 @@ export function callChargeMicros(durationSecs: number): number {
 // How long a call may run on the current balance, capped by MAX_CALL_SECONDS.
 export function allowedSeconds(creditMicros: number): number {
   const affordable = Math.floor((Math.max(0, creditMicros) * 60) / config.pricePerMinuteMicros);
-  return Math.min(config.maxCallSeconds, affordable);
+  // ElevenLabs rejects agent configurations over 7,200 seconds even when a
+  // high account balance would otherwise allow a much longer call.
+  return Math.min(7_200, config.maxCallSeconds, affordable);
 }
 
 function isMissingAgent(error: unknown): error is ElevenLabsError {
