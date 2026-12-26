@@ -24,7 +24,7 @@ export default async function NewCaller() {
             timezone: "Africa/Lagos",
             language: "en",
             voice_id: voices[0].id,
-            opening: "wait",
+            opening: "smart",
             custom_opening: "",
             kind: "personal",
             company: "",

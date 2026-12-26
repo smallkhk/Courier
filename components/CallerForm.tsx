@@ -7,6 +7,7 @@ import type { CallerFields } from "@/lib/repo.ts";
 import type { Voice } from "@/lib/voices.ts";
 import { LANGUAGES } from "@/lib/languages.ts";
 import { api } from "./api";
+import { CallFocusButton } from "./CallFocusButton";
 
 export function CallerForm({
   callerId,
@@ -22,7 +23,7 @@ export function CallerForm({
   showTopics?: boolean;
 }) {
   const router = useRouter();
-  const [values, setValues] = useState(initial);
+  const [values, setValues] = useState({ ...initial, opening: initial.opening === "greet" ? "smart" : initial.opening });
   const [status, setStatus] = useState<{ ok?: string; error?: string }>({});
   const [busy, setBusy] = useState(false);
   const [todayTopics, setTodayTopics] = useState("");
@@ -187,7 +188,9 @@ export function CallerForm({
         <div>
           <label htmlFor="setup-topics">5. What&apos;s today&apos;s call about?</label>
           <textarea id="setup-topics" rows={4} value={todayTopics} onChange={(e) => setTodayTopics(e.target.value)} maxLength={4000} placeholder="What do you want to discuss on this specific call? Add rough notes here." />
-          <p className="small muted">You can organize these notes with CallFocus Rebuild before the call starts.</p>
+          <div style={{ marginTop: 12 }}>
+            <CallFocusButton notes={todayTopics} onRebuilt={setTodayTopics} />
+          </div>
         </div>
       )}
       <div className="grid2">
@@ -303,9 +306,11 @@ export function CallerForm({
       <div>
         <label htmlFor="opening">Optional opening style</label>
         <select id="opening" value={values.opening} onChange={set("opening")}>
-          <option value="wait">Wait for them to say hello, then greet back</option>
-          <option value="greet">AI greets first (good morning / afternoon / evening)</option>
-          <option value="custom">AI opens with my own line</option>
+          <option value="smart">Smart natural greeting (Recommended)</option>
+          <option value="hey">Hey + caller name</option>
+          <option value="time">Time-based greeting + caller name</option>
+          <option value="custom">Custom opening</option>
+          <option value="wait">Let the other person speak first</option>
         </select>
       </div>
       {values.opening === "custom" && (

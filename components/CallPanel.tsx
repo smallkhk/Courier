@@ -10,6 +10,7 @@ import { prepareCallMedia } from "./call-media";
 import { HangUpIcon, MicIcon, MicOffIcon, PhoneIcon, WaveHandIcon } from "./Icons";
 import { Orb } from "./Orb";
 import { EXPRESSIONS, type ExpressionId } from "@/lib/expression.ts";
+import { CallFocusButton } from "./CallFocusButton";
 
 type Line = { key: string; role: "user" | "agent"; message: string };
 type SettleResult = { live: number; processing: number; settled: number; creditMicros: number; calls: Call[] };
@@ -36,17 +37,6 @@ export function CallPanel(props: Props) {
 
 const WRAP_UP =
   "Time to end the call. Finish the point you're on, then say a warm, natural goodbye in your usual style. Keep it short.";
-
-function rebuildOutline(notes: string): string {
-  const items = notes.split(/\n|[.!?](?:\s+|$)/).map((item) => item.trim().replace(/^[-*\d.)\s]+/, "")).filter(Boolean);
-  if (!items.length) return notes;
-  return [
-    "Open with a warm, natural check-in.",
-    "Bring up these points one at a time and respond to what they say:",
-    ...items.map((item, index) => `${index + 1}. ${item}`),
-    "Close warmly and ask if there is anything they would like to add.",
-  ].join("\n\n");
-}
 
 function clock(secs: number): string {
   const s = Math.max(0, Math.floor(secs));
@@ -314,10 +304,7 @@ function Panel({ callerId, callerName, defaultTitle, defaultVoiceId, defaultLang
             maxLength={4000}
             placeholder={`What do you want to discuss on this specific call? Add rough notes for ${callerName}, such as asking about the new job or making plans for Dad's birthday.`}
           />
-          <div style={{ marginTop: 12 }}>
-            <button type="button" className="secondary" onClick={() => setTopics(rebuildOutline(topics))} disabled={!topics.trim()}>CallFocus Rebuild</button>
-            <span className="small muted" style={{ marginLeft: 10 }}>Turn rough notes into a slower, natural call flow before the call starts.</span>
-          </div>
+          <div style={{ marginTop: 12 }}><CallFocusButton notes={topics} onRebuilt={setTopics} /></div>
         </div>
         <div>
           <label htmlFor="call-expression">Voice expression for this call</label>

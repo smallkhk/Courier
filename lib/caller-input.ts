@@ -12,7 +12,7 @@ export const CallerInput = z
     timezone: z.string().refine(isTimezone, "Pick a valid time zone"),
     language: z.string().refine(isLanguage, "Pick a language from the list"),
     voice_id: z.string().min(1, "Pick a voice"),
-    opening: z.enum(["wait", "greet", "custom"]),
+    opening: z.enum(["smart", "hey", "time", "custom", "wait"]),
     custom_opening: z.string().trim().max(300),
     kind: z.enum(["personal", "client"]).default("personal"),
     company: z.string().trim().max(120).default(""),

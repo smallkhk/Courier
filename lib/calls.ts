@@ -49,6 +49,13 @@ export function allowedSeconds(creditMicros: number): number {
   return Math.min(7_200, config.maxCallSeconds, affordable);
 }
 
+const HELLO_BY_LANGUAGE: Record<string, string> = {
+  fr: "Bonjour", es: "Hola", pt: "Olá", de: "Hallo", it: "Ciao", nl: "Hallo", ar: "مرحبًا", hi: "नमस्ते",
+  zh: "你好", ja: "こんにちは", ko: "안녕하세요", tr: "Merhaba", ru: "Привет", pl: "Cześć", sv: "Hej", id: "Halo",
+  ms: "Hai", fil: "Kumusta", vi: "Xin chào", uk: "Привіт", ro: "Salut", el: "Γειά σου", cs: "Ahoj", da: "Hej",
+  fi: "Hei", no: "Hei", hu: "Szia", bg: "Здравей", hr: "Bok", sk: "Ahoj", ta: "வணக்கம்",
+};
+
 function isMissingAgent(error: unknown): error is ElevenLabsError {
   return error instanceof ElevenLabsError && error.status === 404 && /document_not_found|agent.*not found/i.test(error.message);
 }
@@ -136,12 +143,18 @@ export async function startCall(
     when: new Date(m.when * 1000).toISOString().slice(0, 10),
     summary: m.summary,
   }));
-  const firstMessage =
-    caller.opening === "custom"
-      ? caller.custom_opening
-      : caller.opening === "greet" && input.language === "en"
-        ? `${timeGreeting(caller.timezone)}, ${caller.name}!`
-        : "";
+  const timezone = caller.caller_timezone || caller.timezone;
+  const timeGreetingMessage = `${timeGreeting(timezone)}, ${caller.name}!`;
+  const naturalGreeting = input.language === "en" ? timeGreetingMessage : `${HELLO_BY_LANGUAGE[input.language] ?? "Hello"}, ${caller.name}!`;
+  const firstMessage = caller.opening === "custom"
+    ? caller.custom_opening
+    : caller.opening === "wait"
+      ? ""
+      : caller.opening === "hey"
+        ? `Hey, ${caller.name}!`
+        : caller.opening === "time"
+          ? timeGreetingMessage
+          : naturalGreeting;
   const callTopics = [input.topics.trim(), input.sessionContext?.trim() && `Per-call uploaded reference text:\n${input.sessionContext.trim()}`]
     .filter(Boolean)
     .join("\n\n");

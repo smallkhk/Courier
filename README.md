@@ -114,6 +114,7 @@ Anyone who isn't an admin gets a normal "page not found" on `/admin` and on ever
   - Price per minute, your cost per minute (for the profit figure), free sign-up credit, minimum top-up, longest call.
   - USDT TRC20 and BEP20 wallet addresses.
   - AI model, voice model, and cloned voices per account (0 turns cloning off).
+  - CallFocus Rebuild endpoint, model, and server-only API key. It uses an OpenAI-compatible chat completions API; this text model key is separate from ElevenLabs.
 - **Activity log:** every admin action, with who did it, to whom and when.
 
 ## What the AI won't do

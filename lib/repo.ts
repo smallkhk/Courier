@@ -57,7 +57,7 @@ export type Caller = {
   timezone: string;
   language: string;
   voice_id: string;
-  opening: "wait" | "greet" | "custom";
+  opening: "smart" | "hey" | "time" | "custom" | "wait" | "greet";
   custom_opening: string;
   kind: "personal" | "client";
   company: string;
