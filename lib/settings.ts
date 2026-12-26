@@ -9,6 +9,7 @@ export type SettingDef = {
   key: string;
   label: string;
   help: string;
+  helpUrl?: string;
   kind: Kind;
   env?: string;
   fallback: string;
@@ -18,9 +19,9 @@ export type SettingDef = {
 
 export const SETTINGS: SettingDef[] = [
   { key: "elevenLabsApiKey", label: "ElevenLabs API key", help: "Stored privately for server-side calls. Leave blank to keep the current key.", kind: "secret", env: "ELEVENLABS_API_KEY", fallback: "", group: "AI and voice" },
-  { key: "callFocusApiKey", label: "CallMate Rebuild provider API key", help: "Configure the provider key here once. CallMate Rebuild uses it on the server; callers do not enter a test key. This is separate from the ElevenLabs voice key.", kind: "secret", env: "CALLFOCUS_API_KEY", fallback: "", group: "AI and voice" },
-  { key: "callFocusApiUrl", label: "CallMate Rebuild provider endpoint", help: "OpenAI-compatible chat completions URL used by CallMate Rebuild.", kind: "text", env: "CALLFOCUS_API_URL", fallback: "https://api.openai.com/v1/chat/completions", group: "AI and voice" },
-  { key: "callFocusModel", label: "CallMate Rebuild model", help: "Model name accepted by the configured provider endpoint.", kind: "text", env: "CALLFOCUS_MODEL", fallback: "gpt-4o-mini", group: "AI and voice" },
+  { key: "callFocusApiKey", label: "CallMate Rebuild Gemini API key", help: "Get a key from Google AI Studio. Rebuild uses it on the server; callers do not enter a key. Google says free-tier prompts may be used to improve its products. This is separate from the ElevenLabs voice key.", helpUrl: "https://aistudio.google.com/app/apikey", kind: "secret", env: "CALLFOCUS_API_KEY", fallback: "", group: "AI and voice" },
+  { key: "callFocusApiUrl", label: "CallMate Rebuild Gemini endpoint", help: "Gemini's OpenAI-compatible endpoint, used by CallMate Rebuild.", kind: "text", env: "CALLFOCUS_API_URL", fallback: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", group: "AI and voice" },
+  { key: "callFocusModel", label: "CallMate Rebuild Gemini model", help: "The Gemini free-tier model used for organizing call notes.", kind: "text", env: "CALLFOCUS_MODEL", fallback: "gemini-2.5-flash-lite", group: "AI and voice" },
   { key: "platformName", label: "Site name", help: "Shown in the header and page titles.", kind: "text", env: "PLATFORM_NAME", fallback: "CallMate", group: "General" },
   { key: "announcement", label: "Announcement banner", help: "Shown to every signed-in user. Leave empty to hide.", kind: "text", fallback: "", group: "General" },
   { key: "signupsOpen", label: "New sign-ups allowed", help: "Turn off to stop new accounts being created.", kind: "boolean", fallback: "true", group: "General" },

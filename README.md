@@ -115,7 +115,7 @@ Anyone who isn't an admin gets a normal "page not found" on `/admin` and on ever
   - The call agent's response instruction when someone asks if the call is AI. It is applied to new calls as soon as saved.
   - USDT TRC20 and BEP20 wallet addresses.
   - AI model, voice model, and cloned voices per account (0 turns cloning off).
-  - CallMate Rebuild endpoint, model, and server-only provider key. Rebuild sends the rough notes to this configured text model and returns an organized outline for the user to review and edit before starting the call. The provider key is separate from ElevenLabs; callers do not enter a test key.
+  - CallMate Rebuild uses the Gemini API's OpenAI-compatible endpoint with `gemini-2.5-flash-lite` by default. Get a key at [Google AI Studio](https://aistudio.google.com/app/apikey) and enter it once in Admin settings. Rebuild sends rough notes to Gemini and returns an organized outline for the user to edit before the call. The key is separate from ElevenLabs. Google says free-tier prompts may be used to improve its products.
 - **Activity log:** every admin action, with who did it, to whom and when.
 
 ## What the AI won't do

@@ -82,6 +82,7 @@ export function SettingsForm({ settings }: { settings: Setting[] }) {
                     )}
                     <div className="small muted" style={{ marginTop: 4 }}>
                       {s.help}
+                      {s.helpUrl && <> <a href={s.helpUrl} target="_blank" rel="noreferrer">Get the API key</a></>}
                     </div>
                   </>
                 )}
