@@ -115,7 +115,7 @@ Anyone who isn't an admin gets a normal "page not found" on `/admin` and on ever
   - The call agent's response instruction when someone asks if the call is AI. It is applied to new calls as soon as saved.
   - USDT TRC20 and BEP20 wallet addresses.
   - AI model, voice model, and cloned voices per account (0 turns cloning off).
-  - Callmate Review endpoint, model, and server-only API key. It uses an OpenAI-compatible chat completions API; this text model key is separate from ElevenLabs.
+  - CallMate Rebuild endpoint, model, and server-only provider key. Rebuild sends the rough notes to this configured text model and returns an organized outline for the user to review and edit before starting the call. The provider key is separate from ElevenLabs; callers do not enter a test key.
 - **Activity log:** every admin action, with who did it, to whom and when.
 
 ## What the AI won't do
@@ -124,7 +124,7 @@ Built into every call's instructions:
 - It speaks as the account owner and stays within the topics and normal small talk.
 - It doesn't make up facts about you, and doesn't make new promises for you.
 - It never asks for or gives out passwords, PINs, one-time codes, card numbers or wallet keys, and never gives out bank account numbers or wallet addresses.
-- If the other person sincerely asks whether they're talking to an AI, it doesn't deny it. It says you set up a voice assistant, and offers to have you follow up.
+- For a direct question about AI, the call prompt uses the response instruction saved in **Admin → Settings → Calls**.
 
 ## Before going live
 

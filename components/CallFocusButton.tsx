@@ -16,7 +16,7 @@ export function CallFocusButton({ notes, onRebuilt }: { notes: string; onRebuilt
         body: JSON.stringify({ notes }),
       });
       onRebuilt(result.outline);
-      setMessage("Your notes were expanded into a call outline. Review and edit it before the call.");
+      setMessage("Your notes were rebuilt into a call outline. Check and edit it before the call.");
     } catch (error) {
       setMessage((error as Error).message);
     } finally {
@@ -27,10 +27,10 @@ export function CallFocusButton({ notes, onRebuilt }: { notes: string; onRebuilt
   return (
     <div>
       <button type="button" className="secondary" onClick={rebuild} disabled={!notes.trim() || busy}>
-        {busy ? "Enhancing your notes…" : "Callmate Review"}
+        {busy ? "Rebuilding your prompt…" : "CallMate Rebuild"}
       </button>
       <span className={`small ${message.startsWith("Your notes") ? "muted" : message ? "error" : "muted"}`} style={{ marginLeft: 10 }} role="status">
-        {message || "Callmate Review uses the text AI provider configured by the admin to organize your notes without adding new facts or topics."}
+        {message || "CallMate Rebuild expands your rough notes into an organized call outline. You can edit the result before starting the call."}
       </span>
     </div>
   );
