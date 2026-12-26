@@ -175,7 +175,6 @@ export async function startCall(
       memory,
       knowledge: knowledge.filter((k) => k.kind === "text").map((k) => ({ name: k.name, content: k.content })),
       hasDocuments: documents.length > 0,
-      autoHangup: Boolean(callSettings.auto_hangup),
     }),
     firstMessage,
     language: input.language,
@@ -188,7 +187,6 @@ export async function startCall(
       style: expression.style,
     },
     turn: { eagerness: callSettings.turn_eagerness, timeoutSeconds: callSettings.turn_timeout },
-    autoHangup: Boolean(callSettings.auto_hangup),
     knowledge: documents,
   };
 

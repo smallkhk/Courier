@@ -54,8 +54,6 @@ export type AgentSettings = {
   maxDurationSeconds: number;
   voice?: { speed: number; stability: number; similarity: number; style?: number };
   turn?: { eagerness: "patient" | "normal" | "eager"; timeoutSeconds: number };
-  // Lets the AI hang up by itself once the goodbye is said.
-  autoHangup?: boolean;
   // Websites and files from the ElevenLabs knowledge base.
   knowledge?: { type: "url" | "file"; id: string; name: string }[];
 };
@@ -83,14 +81,8 @@ export function agentBody(name: string, s: AgentSettings) {
           llm: config.agentLlm,
           knowledge_base: (s.knowledge ?? []).map((k) => ({ type: k.type, id: k.id, name: k.name, usage_mode: "auto" })),
           built_in_tools: {
-            end_call: s.autoHangup
-              ? {
-                  name: "end_call",
-                  description:
-                    "Hang up the call. Use it only after you have said goodbye and the other person has said goodbye too, or the conversation is clearly over.",
-                  params: { system_tool_type: "end_call" },
-                }
-              : null,
+            // Keep the call open after a goodbye. The CallMate user ends it manually.
+            end_call: null,
           },
         },
       },

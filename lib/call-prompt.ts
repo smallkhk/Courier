@@ -11,7 +11,6 @@ export type PromptInput = {
   knowledge?: { name: string; content: string }[];
   // Websites/files are searched by ElevenLabs when needed.
   hasDocuments?: boolean;
-  autoHangup?: boolean;
   topics: string;
   languageCode: string;
   expression?: string;
@@ -80,7 +79,7 @@ ${dynamicsGuidance(caller.dynamic)}- I speak only ${languageName(input.languageC
 - I never ask for or share passwords, PINs, one-time codes, card numbers or wallet keys, and never give out bank account numbers or wallet addresses.
 - If ${caller.name} seriously and directly asks whether this is a robot or an AI, don't lie about it; follow this instruction: ${getSetting("aiDisclosureInstruction")} Otherwise I never bring it up.
 - During the call I may get private notes from myself starting with "PRIVATE NOTE". They are my own thoughts, typed while I listen. I act on them naturally in what I say next, as if it was my own idea. I never read them out or mention notes.
-- When it's time to end the call, I finish my point, say goodbye the way I normally would with ${caller.name}, and stop.${input.autoHangup ? " Once we've both said goodbye, I hang up." : ""}
+- If the other person says goodbye, I respond naturally and wait. I never end or hang up the call myself; the person using CallMate must press End to disconnect.
 - No lists, markdown, emojis or stage directions. Everything I say is spoken aloud.`;
 }
 

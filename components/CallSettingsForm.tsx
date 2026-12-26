@@ -90,20 +90,7 @@ export function CallSettingsForm({ initial }: { initial: CallSettings }) {
         </div>
       </div>
       <Slider label="Silence before it speaks up" hint="If the other person goes quiet this long (seconds), it checks in with them." left="3s" right="20s" min={3} max={20} step={1} value={v.turn_timeout} onChange={(x) => set("turn_timeout", Math.round(x))} />
-      <div className="row spread">
-        <div>
-          <label style={{ marginBottom: 0 }}>Hang up by itself</label>
-          <div className="small muted">After you both say goodbye, it ends the call. No need to press End.</div>
-        </div>
-        <div className="toggle">
-          <button type="button" className={v.auto_hangup ? "on" : ""} onClick={() => set("auto_hangup", 1)}>
-            On
-          </button>
-          <button type="button" className={!v.auto_hangup ? "on" : ""} onClick={() => set("auto_hangup", 0)}>
-            Off
-          </button>
-        </div>
-      </div>
+      <p className="small muted">Calls stay connected after goodbye. Press End when you want to disconnect.</p>
       {status.error && <p className="error small">{status.error}</p>}
       {status.ok && <p className="ok small">{status.ok}</p>}
       <div>
