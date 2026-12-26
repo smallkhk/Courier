@@ -59,17 +59,27 @@ export function SettingsForm({ settings }: { settings: Setting[] }) {
                 ) : (
                   <>
                     <label htmlFor={s.key}>{s.label}</label>
-                    <input
-                      id={s.key}
-                      className={s.kind === "trc20" || s.kind === "bep20" ? "mono" : undefined}
-                      type={s.kind === "number" || s.kind === "integer" ? "number" : s.kind === "secret" ? "password" : "text"}
-                      autoComplete={s.kind === "secret" ? "new-password" : undefined}
-                      placeholder={s.kind === "secret" ? (s.value ? "Key saved. Enter a replacement to change it." : "Enter API key") : undefined}
-                      step={s.kind === "number" ? "0.01" : s.kind === "integer" ? "1" : undefined}
-                      min={s.min}
-                      value={values[s.key]}
-                      onChange={(e) => setValues({ ...values, [s.key]: e.target.value })}
-                    />
+                    {s.kind === "textarea" ? (
+                      <textarea
+                        id={s.key}
+                        rows={5}
+                        maxLength={2000}
+                        value={values[s.key]}
+                        onChange={(e) => setValues({ ...values, [s.key]: e.target.value })}
+                      />
+                    ) : (
+                      <input
+                        id={s.key}
+                        className={s.kind === "trc20" || s.kind === "bep20" ? "mono" : undefined}
+                        type={s.kind === "number" || s.kind === "integer" ? "number" : s.kind === "secret" ? "password" : "text"}
+                        autoComplete={s.kind === "secret" ? "new-password" : undefined}
+                        placeholder={s.kind === "secret" ? (s.value ? "Key saved. Enter a replacement to change it." : "Enter API key") : undefined}
+                        step={s.kind === "number" ? "0.01" : s.kind === "integer" ? "1" : undefined}
+                        min={s.min}
+                        value={values[s.key]}
+                        onChange={(e) => setValues({ ...values, [s.key]: e.target.value })}
+                      />
+                    )}
                     <div className="small muted" style={{ marginTop: 4 }}>
                       {s.help}
                     </div>

@@ -5,7 +5,7 @@ import { transaction } from "@/lib/db.ts";
 import { json, readJson, route } from "@/lib/http.ts";
 import { saveSetting, SETTINGS, validateSetting } from "@/lib/settings.ts";
 
-const Body = z.object({ values: z.record(z.string(), z.string().max(1000)) });
+const Body = z.object({ values: z.record(z.string(), z.string().max(5000)) });
 
 export const PUT = route(async (request: Request) => {
   const admin = await requireAdmin(request);

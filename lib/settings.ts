@@ -3,7 +3,7 @@
 // a value, which is stored in the database and takes effect immediately.
 import { kvGet, kvSet } from "./db.ts";
 
-type Kind = "text" | "secret" | "number" | "integer" | "boolean" | "trc20" | "bep20";
+type Kind = "text" | "textarea" | "secret" | "number" | "integer" | "boolean" | "trc20" | "bep20";
 
 export type SettingDef = {
   key: string;
@@ -29,6 +29,7 @@ export const SETTINGS: SettingDef[] = [
   { key: "costPerMinuteUsd", label: "Your cost per minute (USD)", help: "Roughly what ElevenLabs charges you per minute. Used for the profit estimate only.", kind: "number", fallback: "0.1", group: "Pricing", min: 0 },
   { key: "signupCreditUsd", label: "Free credit for new accounts (USD)", help: "Given once at sign-up.", kind: "number", env: "SIGNUP_CREDIT_USD", fallback: "0", group: "Pricing", min: 0 },
   { key: "callsEnabled", label: "Calls enabled", help: "Turn off to stop anyone starting new calls (maintenance mode).", kind: "boolean", fallback: "true", group: "Calls" },
+  { key: "aiDisclosureInstruction", label: "If someone asks whether the call is AI", help: "Tell the call agent exactly how to answer a direct question about AI. Used for every new call.", kind: "textarea", fallback: "Answer honestly and briefly that you are an AI voice assistant. Do not claim to be human. Do not bring it up unless asked directly. You may say: ‘Yes, this is my AI voice assistant helping me. I’ll follow up myself if needed.’", group: "Calls" },
   { key: "maxCallSeconds", label: "Longest call (seconds)", help: "Hard limit for a single call.", kind: "integer", env: "MAX_CALL_SECONDS", fallback: "1800", group: "Calls", min: 60 },
   { key: "changerEnabled", label: "Voice changer enabled", help: "Turn off to stop anyone using the live voice changer.", kind: "boolean", fallback: "true", group: "Voice changer" },
   { key: "changerFastPricePerMinuteUsd", label: "Fast mode price per minute (USD)", help: "Charged for the time the changer is on, in prepaid 1-minute blocks; unused time is refunded when it stops.", kind: "number", env: "CHANGER_FAST_PRICE_PER_MINUTE_USD", fallback: "0.15", group: "Voice changer", min: 0.01 },
@@ -80,6 +81,10 @@ export function validateSetting(key: string, raw: string): string {
     case "text":
       if (value.length > 500) throw new Error(`${d.label}: keep it under 500 characters`);
       if (key !== "announcement" && !value) throw new Error(`${d.label} can't be empty`);
+      return value;
+    case "textarea":
+      if (value.length > 2000) throw new Error(`${d.label}: keep it under 2,000 characters`);
+      if (!value) throw new Error(`${d.label} can't be empty`);
       return value;
     case "boolean":
       if (value !== "true" && value !== "false") throw new Error(`${d.label}: choose on or off`);

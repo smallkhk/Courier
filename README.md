@@ -112,6 +112,7 @@ Anyone who isn't an admin gets a normal "page not found" on `/admin` and on ever
   - Site name and an announcement banner shown to all users.
   - Sign-ups on/off, calls on/off (maintenance mode), top-ups on/off.
   - Price per minute, your cost per minute (for the profit figure), free sign-up credit, minimum top-up, longest call.
+  - The call agent's response instruction when someone asks if the call is AI. It is applied to new calls as soon as saved.
   - USDT TRC20 and BEP20 wallet addresses.
   - AI model, voice model, and cloned voices per account (0 turns cloning off).
   - Callmate Review endpoint, model, and server-only API key. It uses an OpenAI-compatible chat completions API; this text model key is separate from ElevenLabs.
