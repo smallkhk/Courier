@@ -106,7 +106,7 @@ test("the call prompt speaks as the owner and keeps the guardrails", () => {
   assert.match(prompt, /I live in Lagos\./);
   assert.match(prompt, /Plan for dad's birthday/);
   assert.match(prompt, /Discussed school fees/);
-  assert.match(prompt, /don't lie about it/);
+  assert.match(prompt, /follow this Admin instruction:/);
   assert.match(prompt, /one-time codes/);
 });
 
