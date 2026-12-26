@@ -27,10 +27,10 @@ export function CallFocusButton({ notes, onRebuilt }: { notes: string; onRebuilt
   return (
     <div>
       <button type="button" className="secondary" onClick={rebuild} disabled={!notes.trim() || busy}>
-        {busy ? "Enhancing your notes…" : "CallFocus Rebuild"}
+        {busy ? "Enhancing your notes…" : "Callmate Review"}
       </button>
       <span className={`small ${message.startsWith("Your notes") ? "muted" : message ? "error" : "muted"}`} style={{ marginLeft: 10 }} role="status">
-        {message || "Uses the text AI provider configured by the admin to organize your notes without adding new facts or topics."}
+        {message || "Callmate Review uses the text AI provider configured by the admin to organize your notes without adding new facts or topics."}
       </span>
     </div>
   );

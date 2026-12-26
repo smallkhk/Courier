@@ -18,9 +18,9 @@ export type SettingDef = {
 
 export const SETTINGS: SettingDef[] = [
   { key: "elevenLabsApiKey", label: "ElevenLabs API key", help: "Stored privately for server-side calls. Leave blank to keep the current key.", kind: "secret", env: "ELEVENLABS_API_KEY", fallback: "", group: "AI and voice" },
-  { key: "callFocusApiKey", label: "CallFocus text AI API key", help: "Server-only key for rewriting rough call notes. This is separate from the ElevenLabs voice key.", kind: "secret", env: "CALLFOCUS_API_KEY", fallback: "", group: "AI and voice" },
-  { key: "callFocusApiUrl", label: "CallFocus text AI endpoint", help: "OpenAI-compatible chat completions URL.", kind: "text", env: "CALLFOCUS_API_URL", fallback: "https://api.openai.com/v1/chat/completions", group: "AI and voice" },
-  { key: "callFocusModel", label: "CallFocus text AI model", help: "Model name accepted by the endpoint above.", kind: "text", env: "CALLFOCUS_MODEL", fallback: "gpt-4o-mini", group: "AI and voice" },
+  { key: "callFocusApiKey", label: "Callmate Review text AI API key", help: "Server-only key for rewriting rough call notes. This is separate from the ElevenLabs voice key.", kind: "secret", env: "CALLFOCUS_API_KEY", fallback: "", group: "AI and voice" },
+  { key: "callFocusApiUrl", label: "Callmate Review text AI endpoint", help: "OpenAI-compatible chat completions URL.", kind: "text", env: "CALLFOCUS_API_URL", fallback: "https://api.openai.com/v1/chat/completions", group: "AI and voice" },
+  { key: "callFocusModel", label: "Callmate Review text AI model", help: "Model name accepted by the endpoint above.", kind: "text", env: "CALLFOCUS_MODEL", fallback: "gpt-4o-mini", group: "AI and voice" },
   { key: "platformName", label: "Site name", help: "Shown in the header and page titles.", kind: "text", env: "PLATFORM_NAME", fallback: "CallMate", group: "General" },
   { key: "announcement", label: "Announcement banner", help: "Shown to every signed-in user. Leave empty to hide.", kind: "text", fallback: "", group: "General" },
   { key: "signupsOpen", label: "New sign-ups allowed", help: "Turn off to stop new accounts being created.", kind: "boolean", fallback: "true", group: "General" },
